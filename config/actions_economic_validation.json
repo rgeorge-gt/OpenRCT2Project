@@ -1,0 +1,222 @@
+{
+  "notes": "OPT-IN LIVE VALIDATION ONLY. Launches a disposable headless park separately for each enabled candidate. All candidate actions included and enabled for selective --names validation. Never treat validation as automatic promotion to the training catalog. Relevant actions may be MASKED due to preconditions.",
+  "actions": [
+    {
+      "name": "wait",
+      "kind": "wait",
+      "args": {},
+      "enabled": true,
+      "tested": true
+    },
+    {
+      "name": "pirate_price_down",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 0,
+        "delta_raw": -1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "carousel_price_down",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 5,
+        "delta_raw": -1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_price_up",
+      "kind": "shop_price_delta",
+      "args": {
+        "item_slot": 0,
+        "delta_raw": 1,
+        "max_price_raw": 200,
+        "max_uses_per_episode": 5
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_price_down",
+      "kind": "shop_price_delta",
+      "args": {
+        "item_slot": 0,
+        "delta_raw": -1,
+        "max_price_raw": 200,
+        "max_uses_per_episode": 5
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_secondary_up",
+      "kind": "shop_price_delta",
+      "args": {
+        "item_slot": 1,
+        "delta_raw": 1,
+        "max_price_raw": 200,
+        "max_uses_per_episode": 5
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "entrance_fee_up",
+      "kind": "entrance_fee_delta",
+      "args": {
+        "delta_raw": 1,
+        "max_fee_raw": 500,
+        "max_uses_per_episode": 5
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "entrance_fee_down",
+      "kind": "entrance_fee_delta",
+      "args": {
+        "delta_raw": -1,
+        "max_fee_raw": 500,
+        "max_uses_per_episode": 5
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "fire_handyman",
+      "kind": "staff_fire",
+      "args": {
+        "staff_type": "handyman",
+        "min_remaining": 1,
+        "max_uses_per_episode": 3
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "fire_mechanic",
+      "kind": "staff_fire",
+      "args": {
+        "staff_type": "mechanic",
+        "min_remaining": 1,
+        "max_uses_per_episode": 3
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "inspect_pirate_10min",
+      "kind": "ride_inspection",
+      "args": {
+        "ride_id": 0,
+        "interval": 0,
+        "max_uses_per_episode": 1
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "inspect_pirate_20min",
+      "kind": "ride_inspection",
+      "args": {
+        "ride_id": 0,
+        "interval": 1,
+        "max_uses_per_episode": 1
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "refurbish_pirate",
+      "kind": "ride_refurbish",
+      "args": {
+        "ride_id": 0,
+        "max_reliability": 65,
+        "max_uses_per_episode": 1
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "mechanic_orders_both",
+      "kind": "staff_orders",
+      "args": {
+        "staff_type": "mechanic",
+        "orders": 3,
+        "max_uses_per_episode": 1
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "mechanic_orders_inspect",
+      "kind": "staff_orders",
+      "args": {
+        "staff_type": "mechanic",
+        "orders": 1,
+        "max_uses_per_episode": 1
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "close_pirate",
+      "kind": "ride_status",
+      "args": {
+        "ride_id": 0,
+        "status": "closed",
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "test_pirate",
+      "kind": "ride_status",
+      "args": {
+        "ride_id": 0,
+        "status": "testing",
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "open_pirate",
+      "kind": "ride_status",
+      "args": {
+        "ride_id": 0,
+        "status": "open",
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "open_existing_stall",
+      "kind": "shop_status",
+      "args": {
+        "status": "open",
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "close_existing_stall",
+      "kind": "shop_status",
+      "args": {
+        "status": "closed",
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    }
+  ]
+}

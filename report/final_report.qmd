@@ -1,0 +1,106 @@
+---
+title: "Multi-Objective Reinforcement Learning for Park Management and Development in OpenRCT2"
+subtitle: "DSAN6650 — Research report draft"
+format:
+  html:
+    toc: false
+  pdf:
+    geometry: margin=0.85in
+    fontsize: 11pt
+bibliography: references.bib
+---
+
+**Draft status (December 15, 2026):** This report contains measured results from the completed two-month benchmark and the interrupted native-scenario training run. The v0.6.0 experiment has not yet been executed. Add its actual evaluation results before submission; if it remains incomplete, report that explicitly. Do not present any training score as an evaluation win.
+
+## Abstract
+
+Theme park simulation offers a setting in which reinforcement learning (RL) must balance short-term cash flow against the longer-term effects of maintenance, pricing and investment. This project develops an interface between Python RL agents and the OpenRCT2 game engine, allowing agents to manage and expand a park using the same actions available to a player. Tabular Q-learning and masked proximal policy optimization (PPO) are compared against non-learning policies. The research uses Crazy Castle, whose native objective is to attract at least 1,500 guests while maintaining a park rating of at least 600 by the end of Year 4. An initial two-month experiment restricted agents to operational management. Q-learning achieved the highest mean shaped reward but sustained an operating loss, while a profit heuristic produced the strongest operating profit. Subsequent native-scenario training demonstrated connected construction and demolition, but the observed training episodes failed the scenario. The experiment motivates a revised reward and more frequent decisions; final comparative evaluation of that revision remains outstanding.
+
+## 1. Introduction
+
+Theme park management requires balancing competing objectives over a long time horizon. Higher prices may improve revenue per customer while making attractions less appealing. Construction can initially reduce available cash but expand the park's capacity and appeal. Deferred maintenance can temporarily reduce spending but may eventually lead to breakdowns and a decline in the guest experience. A policy that optimizes only immediate revenue may therefore perform poorly in the long run.
+
+The research question is whether reinforcement learning can manage and develop an existing park sufficiently to achieve its native scenario objective while maintaining sustainable operations. A secondary question concerns the tradeoff between attendance, profitability and guest satisfaction. OpenRCT2 is useful because the underlying engine already implements these interactions. The environment is not a synthetic approximation of a theme park; the game determines whether an action is legal, charges construction costs and decides the scenario outcome [@openrct2]. This design also creates practical challenges in collecting telemetry and executing enough gameplay to train a useful policy.
+
+## 2. Related work
+
+Q-learning estimates the value of taking an action in a given state through a temporal-difference update, using subsequent rewards to improve future action selection [@watkins1992q]. It provides a shallow, interpretable comparison with deep RL, but discretization becomes challenging when relevant park characteristics are continuous and interconnected. PPO uses a learned policy and value function and constrains policy updates through a clipped objective [@schulman2017ppo]. Invalid-action masking is especially relevant for a game in which the availability of an action depends on finances, research and physical layout [@huang2020masking].
+
+The implementation builds on existing OpenRCT2 tooling rather than reimplementing game mechanics. The Python client and bridge provide native game actions and observations [@pyrct2; @bridge]. The project-specific contribution is the RL environment, action selection and spatial planning, reward design, read-only financial telemetry and comparative experiment. The supporting literature review and open-source provenance register are in `docs/literature_review.md`.
+
+## 3. Methodology
+
+### 3.1 Environment and evaluation objective
+
+Experiments run locally using OpenRCT2 0.5.6 and pyrct2 0.10.0. A fixed Crazy Castle save is reloaded before every episode. The observed baseline contains 132 guests, a park rating of 817, a cash balance of 7,225 raw monetary units and a loan of 100,000 raw units. The initial park contains eight attractions. Startup tick offsets are tolerated within a bounded interval, but the initial economic and attendance counters must match. All figures use raw native monetary units unless a verified currency conversion is supplied.
+
+The primary experiment ends when the game reports `completed` or `failed`. A guard on the maximum number of actions prevents a runaway process; reaching numerical thresholds before the deadline does not itself constitute victory. The two-month benchmark is a restricted operational comparison rather than an attempt to win the scenario. It ends while the scenario is still in progress.
+
+### 3.2 Observations and actions
+
+The integrated environment uses a fixed catalog of action templates. Dynamic selectors map each action to eligible current attractions or a valid construction site. The original integrated catalog contains 85 templates. These include changes to ride and shop prices, ride opening and testing, hiring and firing, maintenance scheduling, research, marketing, loans and stock flat-ride or shop construction. The engine provides the final legality decision. Construction requires owned suitable land and a connected route to the public path network. Demolition uses a native game action rather than directly deleting ride data. Custom roller coaster construction is excluded.
+
+Version 0.6.0 extends the catalog to 92 templates, including three-tile public path extensions, conservative path demolition, rerouting at a corner and placement of loaded path amenities. The path graph is based on native reciprocal edges and elevation. A path removal must preserve the reachability of the remaining public network and must not be adjacent to protected infrastructure. If a composite action is rejected, new construction is cleaned up through native actions when its state can be verified. Transport failures or failed cleanup stop the experiment rather than silently corrupting it. Availability of the new path actions is not guaranteed on every map.
+
+### 3.3 Learning algorithms
+
+Tabular Q-learning updates the estimated action value using
+
+$$Q(s,a)\leftarrow Q(s,a)+\alpha[r+\gamma\max_{a'\in A(s')}Q(s',a')-Q(s,a)].$$
+
+The maximum is restricted to legal actions, and the bootstrap term is zero at a native terminal state. The revised observation has 22 features; the tabular agent discretizes a selected subset to distinguish financially healthy and distressed parks, guest counts, rating, time, available capacity, staffing and recent operating performance. Masked PPO receives the continuous observations and a legality mask through the sb3-contrib implementation. The new discount factor of 0.9975 approximately preserves the previous time-discount rate when reducing the interval from 4,096 to 1,024 ticks. It does not guarantee effective long-horizon credit assignment.
+
+The comparison consists of a wait policy, random legal actions, a profit-oriented heuristic, a development heuristic, Q-learning and masked PPO. All six policies use the same environment, native objective and baseline. A heuristic policy serves as a non-learning control; it does not establish that winning is possible within the restricted action space unless it actually wins.
+
+### 3.4 Reward and finance
+
+The first experiment used a weighted sign-based objective. This rewarded the direction of changes rather than their magnitude and gave positive financial directional rewards even when cumulative cash declined. The first native experiment therefore replaced those terms with magnitude-based rewards. The revised reward in v0.6.0 adds continuous rating change above and below the scenario threshold, a reserve penalty before cash becomes negative, native suggested guest capacity as a proxy for useful expansion, and ride downtime. It increases the official terminal reward to +1,000 for victory and -1,000 for failure. No separate reward is assigned merely for construction or demolition, reducing the incentive for repeated building and removal. Time-based penalties are scaled by elapsed ticks so that shortening the decision interval does not automatically multiply their cumulative contribution. The coefficients are exploratory hyperparameters rather than empirically optimized weights.
+
+Operating profit is computed from the signed native expenditure ledger, including sales and ticket income minus operating costs, wages, marketing and research. Interest, construction and landscaping are excluded from this management-accounting measure but reported separately. Debt-adjusted cash is cash minus bank debt. A loan increases cash and debt by the same amount, so borrowing does not earn a debt-adjusted cash gain. Financial metrics are kept separate from the shaped reward and scenario victory.
+
+### 3.5 Computational design
+
+The original integration advanced at approximately 39.49 ticks per second. Native speed control and compact telemetry reduced the waiting time. The v0.5.3 preflight measured 313.1 ticks per second, approximately 7.93 times the earlier rate. The environment uses the official game clock; acceleration does not skip simulation updates. The new default decision interval is 1,024 ticks, giving approximately 485 decisions over the observed native scenario duration of 495,886 ticks. The new training budget is four Q-learning episodes and 2,048 PPO timesteps, compared with three and 384 in the previous integrated experiment. One evaluation per policy is the default because of local computing constraints. Additional training and evaluation repetitions are configurable. The revised runtime estimator accounts for actual decision frequency and the PPO timestep budget.
+
+## 4. Results
+
+### 4.1 Completed two-month operational benchmark
+
+The December 14 run evaluated five policies twice for 32,768 ticks per episode. There were 11 enabled action templates; construction and demolition were unavailable. The following means are reconstructed from the saved terminal evaluation records in `report/evidence/two_month_evaluation_from_log.csv`.
+
+| Policy | Reward | Guests | Rating | Cash change | Operating profit |
+|---|---:|---:|---:|---:|---:|
+| Wait | 82.29 | 246.0 | 785.0 | -362.0 | 854.0 |
+| Random legal | 77.16 | 246.5 | 787.5 | -4,486.5 | -3,270.5 |
+| Profit heuristic | 84.00 | 233.0 | 781.5 | 189.5 | 1,405.5 |
+| Q-learning | 84.80 | 251.0 | 797.0 | -3,013.5 | -1,819.5 |
+| Masked PPO | 80.25 | 230.0 | 772.0 | -26.0 | 1,190.0 |
+
+Q-learning achieved the highest mean shaped reward and attendance, but its operating profit was negative. The profit heuristic achieved the highest mean operating profit. PPO's near-zero cash decline contrasted with positive operating profit because the ledger and cash balance measure different things. None of the policies reached 1,500 guests, and none was evaluated to the official native deadline. Identical outcomes in some repeated episodes indicate that the saved park and policy can produce highly similar trajectories; the nominal repetition count is not evidence of independent gameplay randomization. The sample size does not support statistical significance claims.
+
+### 4.2 Native-scenario integration and interrupted training
+
+The next experiment expanded the action space and used the full native calendar. Live preflight demonstrated successful construction, opening, connectivity and demolition of a Merry-Go-Round and Doughnut Shop. A standalone path tile was also successfully connected. The three Q-learning training episodes finished at the native deadline, with 122 decisions and 495,886 simulated ticks each. The terminal results below are training outcomes, not evaluations of the final learned policies.
+
+| Training episode | Return | Final guests | Final rating | Final cash | Native status |
+|---|---:|---:|---:|---:|---|
+| Q-learning 1 | -805.51 | 17 | 0 | -163,355 | Failed |
+| Q-learning 2 | -682.42 | 22 | 0 | -124,852 | Failed |
+| Q-learning 3 | -782.62 | 20 | 0 | -155,643 | Failed |
+| PPO 1 | -568.15 | Not recorded | Not recorded | Not recorded | Failed |
+
+During these Q-learning episodes, the log records two rides built, two shops built, two rides demolished and four shops demolished. In the first PPO episode the log records three rides and one shop built and two rides and two shops demolished. The experiment later stopped during the second PPO episode because a UTF-8 character was split across TCP receive chunks. The transport patch fixes the framing defect offline; it does not establish that the learned policies can win the scenario. The locally generated checkpoints were subsequently lost during folder replacement. The preserved terminal records support the reported training results but not a final evaluation comparison.
+
+### 4.3 Revised integrated experiment (v0.6.0)
+
+**Pending execution.** Replace this section with actual completed evaluation results from `report_artifacts/policy_comparison.csv` and the figures generated by `scripts/generate_report_artifacts.py`. Include native wins/failures, final attendance and rating, financial measures, action frequencies and the timing of economic deterioration. If the run remains incomplete, report the number of saved training episodes and completed evaluations, and do not invent missing policies or outcomes. Rewards from different versions should not be compared numerically because their objectives and decision intervals differ.
+
+## 5. Discussion and limitations
+
+The initial experiments establish that the game's native actions and observations can be integrated into a shallow and deep RL workflow on a local machine. They do not establish that either agent is a competent park manager. The first experiment's reward favored a policy with an operating loss, and all observed native training episodes failed. The similarity in the timing of deterioration suggests a common operational vulnerability. Source inspection identified a specific eligibility defect: the old cash mask could disable non-spending actions, including borrowing and pricing, after cash became negative. Version 0.6.0 fixes that mechanism, but its contribution to the earlier failure cannot be established without the missing step-level records.
+
+The restricted construction catalog excludes custom coasters, and the planner cannot perform unrestricted landscaping or complete queue redesign. The guest-capacity metric is a native proxy, not a direct measure of satisfaction or usable ride throughput. The revised reward may still produce unwanted incentives, including excessive borrowing for reserve-related benefits, despite neutral debt-adjusted cash reward for loan issuance. The shorter decision interval offers more opportunities to respond to changes but increases bridge calls and does not create independent training trajectories. Both the small training budget and shared starting save limit generalizability. Future experiments should increase evaluation repetitions, investigate further engine acceleration and isolate the effect of reward changes from action-space and training-budget changes. Direct congestion rewards require validated guest-flow telemetry and are not implemented in v0.6.0.
+
+## 6. Conclusion
+
+The project demonstrates an actual-game RL interface supporting park management and connected park development. A restricted economic benchmark showed a tradeoff between shaped reward and profitability, while the initial native-scenario training showed that verified construction capability alone is insufficient for scenario completion. The revised environment addresses identified implementation and reward limitations and offers a more informative experimental design. The ultimate claim about scenario success must be based on the native outcome of completed evaluations, not on the existence of the integration or a high shaped reward.

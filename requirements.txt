@@ -1,0 +1,6 @@
+# Installing with `python -m pip install -e ".[dev]"` is preferred.
+numpy>=1.26
+gymnasium>=1.0
+pyrct2==0.10.0
+ipykernel>=6.0
+pytest>=8

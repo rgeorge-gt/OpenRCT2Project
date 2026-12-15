@@ -1,0 +1,314 @@
+{
+  "notes": "Disabled entries are templates, NOT valid positions or verified action signatures. Do not enable spatial entries until edited with actual saved-park positions.",
+  "actions": [
+    {
+      "name": "wait",
+      "kind": "wait",
+      "args": {},
+      "enabled": true,
+      "tested": true
+    },
+    {
+      "name": "pirate_price_up",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 0,
+        "delta_raw": 1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": true
+    },
+    {
+      "name": "pirate_price_down",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 0,
+        "delta_raw": -1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "coaster_price_up",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 4,
+        "delta_raw": 1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "coaster_price_down",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 4,
+        "delta_raw": -1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "carousel_price_up",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 5,
+        "delta_raw": 1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "carousel_price_down",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 5,
+        "delta_raw": -1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "open_candyfloss",
+      "kind": "ride_status",
+      "args": {
+        "ride_id": 1,
+        "status": "open"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "open_doughnuts",
+      "kind": "ride_status",
+      "args": {
+        "ride_id": 2,
+        "status": "open"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "open_toilets",
+      "kind": "ride_status",
+      "args": {
+        "ride_id": 3,
+        "status": "open"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "open_hot_dog",
+      "kind": "ride_status",
+      "args": {
+        "ride_id": 6,
+        "status": "open"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "open_lemonade",
+      "kind": "ride_status",
+      "args": {
+        "ride_id": 7,
+        "status": "open"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "hire_handyman",
+      "kind": "staff_hire",
+      "args": {
+        "staff_type": "handyman",
+        "min_cash_raw": 200
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "hire_mechanic",
+      "kind": "staff_hire",
+      "args": {
+        "staff_type": "mechanic",
+        "min_cash_raw": 200
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "marketing_two_weeks",
+      "kind": "marketing_park",
+      "args": {
+        "weeks": 2,
+        "min_cash_raw": 500
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "entrance_fee_up",
+      "kind": "entrance_fee_delta",
+      "args": {
+        "delta_raw": 1,
+        "max_fee_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "entrance_fee_down",
+      "kind": "entrance_fee_delta",
+      "args": {
+        "delta_raw": -1,
+        "max_fee_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "research_normal",
+      "kind": "research_funding",
+      "args": {
+        "funding": 2,
+        "priorities_mask": 127
+      },
+      "enabled": false,
+      "tested": false
+    },
+    {
+      "name": "repay_loan",
+      "kind": "loan_repay",
+      "args": {
+        "amount": 100,
+        "min_cash_raw": 500
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_path",
+      "kind": "path_line",
+      "args": {
+        "start": [
+          0,
+          0
+        ],
+        "end": [
+          0,
+          1
+        ],
+        "queue": false,
+        "min_cash_raw": 300
+      },
+      "enabled": false,
+      "tested": false
+    },
+    {
+      "name": "build_stall",
+      "kind": "stall_build",
+      "args": {
+        "object_path": "RideObjects.stall.BURGER_BAR",
+        "tile": [
+          0,
+          0
+        ],
+        "direction": 0,
+        "min_cash_raw": 300
+      },
+      "enabled": false,
+      "tested": false
+    },
+    {
+      "name": "build_flat_ride",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.gentle.MERRY_GO_ROUND",
+        "tile": [
+          0,
+          0
+        ],
+        "entrance": [
+          0,
+          1
+        ],
+        "exit": [
+          1,
+          0
+        ],
+        "direction": 0,
+        "min_cash_raw": 500
+      },
+      "enabled": false,
+      "tested": false
+    },
+    {
+      "name": "build_coaster_station",
+      "kind": "tracked_ride_station",
+      "args": {
+        "object_path": "RideObjects.rollercoaster.TWISTER_TRAINS",
+        "station_origin": [
+          0,
+          0
+        ],
+        "station_length": 3,
+        "direction": 0,
+        "min_cash_raw": 2500
+      },
+      "enabled": false,
+      "tested": false
+    },
+    {
+      "name": "raise_land",
+      "kind": "land_raise",
+      "args": {
+        "x": 0,
+        "y": 0,
+        "x1": 0,
+        "y1": 0,
+        "x2": 0,
+        "y2": 0,
+        "selection_type": 0,
+        "min_cash_raw": 200
+      },
+      "enabled": false,
+      "tested": false
+    },
+    {
+      "name": "place_scenery",
+      "kind": "scenery_place",
+      "args": {
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "object": 0,
+        "direction": 0,
+        "quadrant": 0,
+        "min_cash_raw": 50
+      },
+      "enabled": false,
+      "tested": false
+    },
+    {
+      "name": "staff_patrol",
+      "kind": "staff_patrol",
+      "args": {
+        "staff_id": 0,
+        "x1": 0,
+        "y1": 0,
+        "x2": 0,
+        "y2": 0
+      },
+      "enabled": false,
+      "tested": false
+    }
+  ]
+}

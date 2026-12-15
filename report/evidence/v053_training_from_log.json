@@ -1,0 +1,82 @@
+{
+  "status": "interrupted; not evaluation",
+  "q_learning": [
+    {
+      "episode": 0,
+      "return": -805.50596,
+      "steps": 122,
+      "scenario_status": "failed",
+      "success": false,
+      "guests": 17,
+      "errors": 0,
+      "epsilon": 0.194,
+      "initial_ticks": 29753,
+      "startup_tick_offset": 0,
+      "rating_final": 0,
+      "cash_final_raw": -163355,
+      "simulated_ticks": 495886,
+      "development_actions": {
+        "stall_build": 1
+      }
+    },
+    {
+      "episode": 1,
+      "return": -682.42374,
+      "steps": 122,
+      "scenario_status": "failed",
+      "success": false,
+      "guests": 22,
+      "errors": 0,
+      "epsilon": 0.188,
+      "initial_ticks": 29753,
+      "startup_tick_offset": 0,
+      "rating_final": 0,
+      "cash_final_raw": -124852,
+      "simulated_ticks": 495886,
+      "development_actions": {
+        "flat_ride_build": 1,
+        "ride_demolish": 2,
+        "shop_demolish": 3,
+        "stall_build": 1
+      }
+    },
+    {
+      "episode": 2,
+      "return": -782.61756,
+      "steps": 122,
+      "scenario_status": "failed",
+      "success": false,
+      "guests": 20,
+      "errors": 0,
+      "epsilon": 0.183,
+      "initial_ticks": 29753,
+      "startup_tick_offset": 0,
+      "rating_final": 0,
+      "cash_final_raw": -155643,
+      "simulated_ticks": 495886,
+      "development_actions": {
+        "shop_demolish": 1,
+        "flat_ride_build": 1
+      }
+    }
+  ],
+  "ppo_completed_episode_records": [
+    {
+      "timesteps": 122,
+      "return": -568.150923743844,
+      "steps": 122,
+      "errors": 1,
+      "scenario_status": "failed",
+      "success": false,
+      "development_actions": {
+        "shop_demolish": 2,
+        "flat_ride_build": 3,
+        "ride_demolish": 2,
+        "stall_build": 1
+      }
+    }
+  ],
+  "ppo_last_checkpoint": 128,
+  "ppo_last_printed_progress": 152,
+  "native_ticks_per_second": 313.1
+}

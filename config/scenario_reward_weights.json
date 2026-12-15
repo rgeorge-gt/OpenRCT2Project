@@ -1,0 +1,23 @@
+{
+  "guests": 2.0,
+  "rating": 2.0,
+  "happiness": 1.0,
+  "debt_adjusted_cash": 0.5,
+  "operating_profit_rate": 0.25,
+  "guest_deadband": 0.0,
+  "rating_deadband": 0.0,
+  "happiness_deadband": 0.5,
+  "cash_deadband_raw": 5.0,
+  "profit_rate_deadband_raw_per_1024_ticks": 0.5,
+  "borrowing_penalty_per_1000_raw": 0.5,
+  "guest_progress_scale": 0.25,
+  "rating_progress_scale": 0.25,
+  "guest_progress_unit": 100.0,
+  "rating_progress_unit": 25.0,
+  "min_happiness": 170.0,
+  "happiness_floor_penalty": 0.5,
+  "rating_threshold_bonus": 5.0,
+  "guest_threshold_bonus": 20.0,
+  "native_victory_bonus": 10000.0,
+  "native_failure_penalty": 10000.0
+}

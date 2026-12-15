@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openrct2-economic-rl"
+version = "0.6.0"
+description = "Two-month economic RL benchmark and alternative four-year Crazy Castle scenario in real OpenRCT2"
+requires-python = ">=3.12,<3.14"
+dependencies = ["numpy>=1.26", "gymnasium>=1.0", "pyrct2==0.10.0", "ipykernel>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "nbformat>=5"]
+rl = ["stable-baselines3>=2.5", "sb3-contrib>=2.5"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["bridge", "env", "rewards", "gameplay", "agents"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

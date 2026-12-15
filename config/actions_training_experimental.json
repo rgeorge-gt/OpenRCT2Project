@@ -1,0 +1,276 @@
+{
+  "notes": "EXPERIMENTAL: dynamic construction and unverified operations can fail in OpenRCT2 0.5.6. Run only on disposable baseline. No TD6 coaster tracks supported. Uses native allowed actions; no cheats.",
+  "actions": [
+    {
+      "name": "wait",
+      "kind": "wait",
+      "args": {},
+      "enabled": true,
+      "tested": true
+    },
+    {
+      "name": "pirate_price_up",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 0,
+        "delta_raw": 1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": true
+    },
+    {
+      "name": "pirate_price_down",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 0,
+        "delta_raw": -1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "coaster_price_up",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 4,
+        "delta_raw": 1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "coaster_price_down",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 4,
+        "delta_raw": -1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "carousel_price_up",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 5,
+        "delta_raw": 1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "carousel_price_down",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 5,
+        "delta_raw": -1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "hire_handyman",
+      "kind": "staff_hire",
+      "args": {
+        "staff_type": "handyman",
+        "min_cash_raw": 200,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "hire_mechanic",
+      "kind": "staff_hire",
+      "args": {
+        "staff_type": "mechanic",
+        "min_cash_raw": 200,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "repay_loan",
+      "kind": "loan_repay",
+      "args": {
+        "amount": 100,
+        "min_cash_raw": 3100,
+        "max_uses_per_episode": 3
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "marketing_two_weeks",
+      "kind": "marketing_park",
+      "args": {
+        "weeks": 2,
+        "min_cash_raw": 9500,
+        "max_uses_per_episode": 1
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_burger_bar",
+      "kind": "stall_build",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "object_path": "RideObjects.stall.BURGER_BAR",
+        "min_cash_raw": 3500,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_donut_shop",
+      "kind": "stall_build",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "object_path": "RideObjects.stall.DONUT_SHOP",
+        "min_cash_raw": 3500,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_drinks_stall",
+      "kind": "stall_build",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "object_path": "RideObjects.stall.DRINKS_STALL",
+        "min_cash_raw": 3500,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_merry_go_round",
+      "kind": "flat_ride_build",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "object_path": "RideObjects.gentle.MERRY_GO_ROUND",
+        "min_cash_raw": 3500,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_haunted_house",
+      "kind": "flat_ride_build",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "object_path": "RideObjects.gentle.HAUNTED_HOUSE",
+        "min_cash_raw": 3500,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_crooked_house",
+      "kind": "flat_ride_build",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "object_path": "RideObjects.gentle.CROOKED_HOUSE",
+        "min_cash_raw": 3500,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_space_rings",
+      "kind": "flat_ride_build",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "object_path": "RideObjects.gentle.SPACE_RINGS",
+        "min_cash_raw": 3500,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_3d_cinema",
+      "kind": "flat_ride_build",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "object_path": "RideObjects.thrill._3D_CINEMA",
+        "min_cash_raw": 3500,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_top_spin",
+      "kind": "flat_ride_build",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "object_path": "RideObjects.thrill.TOP_SPIN",
+        "min_cash_raw": 3500,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_twist",
+      "kind": "flat_ride_build",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "object_path": "RideObjects.thrill.TWIST",
+        "min_cash_raw": 3500,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "extend_path_1",
+      "kind": "path_line",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 3000,
+        "max_uses_per_episode": 8
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "extend_path_2",
+      "kind": "path_line",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 1,
+        "min_cash_raw": 3000,
+        "max_uses_per_episode": 8
+      },
+      "enabled": true,
+      "tested": false
+    }
+  ]
+}

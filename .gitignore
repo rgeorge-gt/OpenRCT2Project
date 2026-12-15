@@ -1,0 +1,36 @@
+
+# Python environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Experimental outputs
+/results/
+/checkpoints/
+/archived_runs/
+*.log
+
+# Archives
+*.zip
+*.tar.gz
+
+# Credentials
+.env
+.env.*
+!.env.example

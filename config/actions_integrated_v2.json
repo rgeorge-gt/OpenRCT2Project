@@ -1,0 +1,1032 @@
+{
+  "notes": "Native legal actions; development families mandatory live preflight. Fixed ranked target slots; no custom coaster construction.",
+  "actions": [
+    {
+      "name": "wait",
+      "kind": "wait",
+      "args": {},
+      "enabled": true,
+      "tested": true
+    },
+    {
+      "name": "ride_price_up_0",
+      "kind": "ride_price_delta",
+      "args": {
+        "target_class": "ride",
+        "target_rank": 0,
+        "delta_raw": 2,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "ride_price_down_0",
+      "kind": "ride_price_delta",
+      "args": {
+        "target_class": "ride",
+        "target_rank": 0,
+        "delta_raw": -2,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "ride_price_up_1",
+      "kind": "ride_price_delta",
+      "args": {
+        "target_class": "ride",
+        "target_rank": 1,
+        "delta_raw": 2,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "ride_price_down_1",
+      "kind": "ride_price_delta",
+      "args": {
+        "target_class": "ride",
+        "target_rank": 1,
+        "delta_raw": -2,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "ride_open",
+      "kind": "ride_status",
+      "args": {
+        "target_class": "ride",
+        "status": "open"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "ride_closed",
+      "kind": "ride_status",
+      "args": {
+        "target_class": "ride",
+        "status": "closed"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "ride_testing",
+      "kind": "ride_status",
+      "args": {
+        "target_class": "ride",
+        "status": "testing"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "demolish_ride_0",
+      "kind": "ride_demolish",
+      "args": {
+        "target_class": "ride",
+        "target_rank": 0,
+        "classification": "ride"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "demolish_ride_1",
+      "kind": "ride_demolish",
+      "args": {
+        "target_class": "ride",
+        "target_rank": 1,
+        "classification": "ride"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_price_up_0",
+      "kind": "shop_price_delta",
+      "args": {
+        "target_class": "stall",
+        "target_rank": 0,
+        "delta_raw": 2,
+        "max_price_raw": 200
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_price_down_0",
+      "kind": "shop_price_delta",
+      "args": {
+        "target_class": "stall",
+        "target_rank": 0,
+        "delta_raw": -2,
+        "max_price_raw": 200
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_price_up_1",
+      "kind": "shop_price_delta",
+      "args": {
+        "target_class": "stall",
+        "target_rank": 1,
+        "delta_raw": 2,
+        "max_price_raw": 200
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_price_down_1",
+      "kind": "shop_price_delta",
+      "args": {
+        "target_class": "stall",
+        "target_rank": 1,
+        "delta_raw": -2,
+        "max_price_raw": 200
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_open",
+      "kind": "shop_status",
+      "args": {
+        "target_class": "stall",
+        "status": "open"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_closed",
+      "kind": "shop_status",
+      "args": {
+        "target_class": "stall",
+        "status": "closed"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "demolish_shop_0",
+      "kind": "shop_demolish",
+      "args": {
+        "target_class": "stall",
+        "target_rank": 0,
+        "classification": "stall"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "demolish_shop_1",
+      "kind": "shop_demolish",
+      "args": {
+        "target_class": "stall",
+        "target_rank": 1,
+        "classification": "stall"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "facility_open",
+      "kind": "facility_status",
+      "args": {
+        "target_class": "facility",
+        "classification": "facility",
+        "status": "open"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "facility_closed",
+      "kind": "facility_status",
+      "args": {
+        "target_class": "facility",
+        "classification": "facility",
+        "status": "closed"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "demolish_facility",
+      "kind": "shop_demolish",
+      "args": {
+        "target_class": "facility",
+        "classification": "facility"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "inspect_interval_0",
+      "kind": "ride_inspection",
+      "args": {
+        "target_class": "ride",
+        "interval": 0
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "inspect_interval_2",
+      "kind": "ride_inspection",
+      "args": {
+        "target_class": "ride",
+        "interval": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "inspect_interval_4",
+      "kind": "ride_inspection",
+      "args": {
+        "target_class": "ride",
+        "interval": 4
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "refurbish_ride",
+      "kind": "ride_refurbish",
+      "args": {
+        "target_class": "ride",
+        "max_reliability": 65,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "hire_handyman",
+      "kind": "staff_hire",
+      "args": {
+        "staff_type": "handyman",
+        "max_staff": 12,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "fire_handyman",
+      "kind": "staff_fire",
+      "args": {
+        "staff_type": "handyman",
+        "min_remaining": 0
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "hire_mechanic",
+      "kind": "staff_hire",
+      "args": {
+        "staff_type": "mechanic",
+        "max_staff": 8,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "fire_mechanic",
+      "kind": "staff_fire",
+      "args": {
+        "staff_type": "mechanic",
+        "min_remaining": 0
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "hire_security",
+      "kind": "staff_hire",
+      "args": {
+        "staff_type": "security",
+        "max_staff": 4,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "fire_security",
+      "kind": "staff_fire",
+      "args": {
+        "staff_type": "security",
+        "min_remaining": 0
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "hire_entertainer",
+      "kind": "staff_hire",
+      "args": {
+        "staff_type": "entertainer",
+        "max_staff": 4,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "fire_entertainer",
+      "kind": "staff_fire",
+      "args": {
+        "staff_type": "entertainer",
+        "min_remaining": 0
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "mechanic_inspect",
+      "kind": "staff_orders",
+      "args": {
+        "staff_type": "mechanic",
+        "orders": 1
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "mechanic_fix",
+      "kind": "staff_orders",
+      "args": {
+        "staff_type": "mechanic",
+        "orders": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "mechanic_both",
+      "kind": "staff_orders",
+      "args": {
+        "staff_type": "mechanic",
+        "orders": 3
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "entrance_fee_up",
+      "kind": "entrance_fee_delta",
+      "args": {
+        "delta_raw": 5,
+        "max_fee_raw": 1000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "entrance_fee_down",
+      "kind": "entrance_fee_delta",
+      "args": {
+        "delta_raw": -5,
+        "max_fee_raw": 1000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "borrow_loan",
+      "kind": "loan_borrow",
+      "args": {
+        "amount": 10000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "repay_loan",
+      "kind": "loan_repay",
+      "args": {
+        "amount": 10000,
+        "cash_reserve_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "marketing_park",
+      "kind": "marketing_park",
+      "args": {
+        "weeks": 2,
+        "estimated_cost_raw": 7000,
+        "cash_reserve_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "research_funding_0",
+      "kind": "research_funding",
+      "args": {
+        "funding": 0,
+        "priorities_mask": 127
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "research_funding_1",
+      "kind": "research_funding",
+      "args": {
+        "funding": 1,
+        "priorities_mask": 127
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "research_funding_2",
+      "kind": "research_funding",
+      "args": {
+        "funding": 2,
+        "priorities_mask": 127
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "research_funding_3",
+      "kind": "research_funding",
+      "args": {
+        "funding": 3,
+        "priorities_mask": 127
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_merry_go_round_0",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.gentle.MERRY_GO_ROUND",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_merry_go_round_1",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.gentle.MERRY_GO_ROUND",
+        "dynamic_site": true,
+        "site_slot": 1,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_haunted_house_0",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.gentle.HAUNTED_HOUSE",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_haunted_house_1",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.gentle.HAUNTED_HOUSE",
+        "dynamic_site": true,
+        "site_slot": 1,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_crooked_house_0",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.gentle.CROOKED_HOUSE",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_crooked_house_1",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.gentle.CROOKED_HOUSE",
+        "dynamic_site": true,
+        "site_slot": 1,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_space_rings_0",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.gentle.SPACE_RINGS",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_space_rings_1",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.gentle.SPACE_RINGS",
+        "dynamic_site": true,
+        "site_slot": 1,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_3d_cinema_0",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.thrill._3D_CINEMA",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_3d_cinema_1",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.thrill._3D_CINEMA",
+        "dynamic_site": true,
+        "site_slot": 1,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_top_spin_0",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.thrill.TOP_SPIN",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_top_spin_1",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.thrill.TOP_SPIN",
+        "dynamic_site": true,
+        "site_slot": 1,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_twist_0",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.thrill.TWIST",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_twist_1",
+      "kind": "flat_ride_build",
+      "args": {
+        "object_path": "RideObjects.thrill.TWIST",
+        "dynamic_site": true,
+        "site_slot": 1,
+        "min_cash_raw": 5000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_burger_bar",
+      "kind": "stall_build",
+      "args": {
+        "object_path": "RideObjects.stall.BURGER_BAR",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_donut_shop",
+      "kind": "stall_build",
+      "args": {
+        "object_path": "RideObjects.stall.DONUT_SHOP",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_drinks_stall",
+      "kind": "stall_build",
+      "args": {
+        "object_path": "RideObjects.stall.DRINKS_STALL",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_balloon_stall",
+      "kind": "stall_build",
+      "args": {
+        "object_path": "RideObjects.stall.BALLOON_STALL",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_restroom",
+      "kind": "stall_build",
+      "args": {
+        "object_path": "RideObjects.stall.RESTROOM",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "build_information_kiosk",
+      "kind": "stall_build",
+      "args": {
+        "object_path": "RideObjects.stall.INFORMATION_KIOSK",
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "extend_path_0",
+      "kind": "path_line",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 1000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "extend_path_1",
+      "kind": "path_line",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 1,
+        "min_cash_raw": 1000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "ride_price_up_0_rotating",
+      "kind": "ride_price_delta",
+      "args": {
+        "target_class": "ride",
+        "target_rank": 0,
+        "delta_raw": 2,
+        "max_price_raw": 100,
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "ride_price_down_0_rotating",
+      "kind": "ride_price_delta",
+      "args": {
+        "target_class": "ride",
+        "target_rank": 0,
+        "delta_raw": -2,
+        "max_price_raw": 100,
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "ride_open_rotating",
+      "kind": "ride_status",
+      "args": {
+        "target_class": "ride",
+        "status": "open",
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "ride_closed_rotating",
+      "kind": "ride_status",
+      "args": {
+        "target_class": "ride",
+        "status": "closed",
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "ride_testing_rotating",
+      "kind": "ride_status",
+      "args": {
+        "target_class": "ride",
+        "status": "testing",
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "demolish_ride_0_rotating",
+      "kind": "ride_demolish",
+      "args": {
+        "target_class": "ride",
+        "target_rank": 0,
+        "classification": "ride",
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_price_up_0_rotating",
+      "kind": "shop_price_delta",
+      "args": {
+        "target_class": "stall",
+        "target_rank": 0,
+        "delta_raw": 2,
+        "max_price_raw": 200,
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_price_down_0_rotating",
+      "kind": "shop_price_delta",
+      "args": {
+        "target_class": "stall",
+        "target_rank": 0,
+        "delta_raw": -2,
+        "max_price_raw": 200,
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_open_rotating",
+      "kind": "shop_status",
+      "args": {
+        "target_class": "stall",
+        "status": "open",
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "shop_closed_rotating",
+      "kind": "shop_status",
+      "args": {
+        "target_class": "stall",
+        "status": "closed",
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "demolish_shop_0_rotating",
+      "kind": "shop_demolish",
+      "args": {
+        "target_class": "stall",
+        "target_rank": 0,
+        "classification": "stall",
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "facility_open_rotating",
+      "kind": "facility_status",
+      "args": {
+        "target_class": "facility",
+        "classification": "facility",
+        "status": "open",
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "facility_closed_rotating",
+      "kind": "facility_status",
+      "args": {
+        "target_class": "facility",
+        "classification": "facility",
+        "status": "closed",
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "demolish_facility_rotating",
+      "kind": "shop_demolish",
+      "args": {
+        "target_class": "facility",
+        "classification": "facility",
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "inspect_interval_0_rotating",
+      "kind": "ride_inspection",
+      "args": {
+        "target_class": "ride",
+        "interval": 0,
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "inspect_interval_2_rotating",
+      "kind": "ride_inspection",
+      "args": {
+        "target_class": "ride",
+        "interval": 2,
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "inspect_interval_4_rotating",
+      "kind": "ride_inspection",
+      "args": {
+        "target_class": "ride",
+        "interval": 4,
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "refurbish_ride_rotating",
+      "kind": "ride_refurbish",
+      "args": {
+        "target_class": "ride",
+        "max_reliability": 65,
+        "min_cash_raw": 5000,
+        "target_selector": "rotation"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "expand_path_0",
+      "kind": "path_expand",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "expand_path_1",
+      "kind": "path_expand",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 1,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "remove_safe_path",
+      "kind": "path_remove",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "reroute_path_corner",
+      "kind": "path_reroute",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "place_bench",
+      "kind": "path_amenity",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000,
+        "amenity": "bench"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "place_bin",
+      "kind": "path_amenity",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000,
+        "amenity": "bin"
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "place_lamp",
+      "kind": "path_amenity",
+      "args": {
+        "dynamic_site": true,
+        "site_slot": 0,
+        "min_cash_raw": 2000,
+        "amenity": "lamp"
+      },
+      "enabled": true,
+      "tested": false
+    }
+  ]
+}

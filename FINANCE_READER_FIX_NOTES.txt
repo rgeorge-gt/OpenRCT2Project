@@ -1,0 +1,13 @@
+OpenRCT2 Finance Reader Fix (2026-12-02)
+
+Cause: OpenRCT2 0.5.6 context.sharedStorage.set treats dotted keys as nested JSON namespaces. The original replacement project incorrectly looked up the whole key as a flat top-level key. This patch changes the finance adapter and inspector to read nested namespaces (and supports old offline fixtures) and adds regression tests.
+
+Install:
+1. Back up your current project (or commit it).
+2. Extract these files into the existing OpenRCT2Project directory, preserving relative paths; overwrite only matching files.
+3. Run: .venv/bin/python -m pytest -q
+4. Completely exit OpenRCT2 only if you've recently installed or modified plugins, then restart, load saved park and run a few ticks.
+5. Run: .venv/bin/python scripts/inspect_finance.py
+
+This patch changes no gameplay code and no OpenRCT2 plugins.
+The live finance values still need validation against the game ledger.

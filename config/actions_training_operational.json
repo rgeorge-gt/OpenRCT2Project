@@ -1,0 +1,78 @@
+{
+  "notes": "EXPERIMENTAL: dynamic construction and unverified operations can fail in OpenRCT2 0.5.6. Run only on disposable baseline. No TD6 coaster tracks supported. Uses native allowed actions; no cheats.",
+  "actions": [
+    {
+      "name": "wait",
+      "kind": "wait",
+      "args": {},
+      "enabled": true,
+      "tested": true
+    },
+    {
+      "name": "pirate_price_up",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 0,
+        "delta_raw": 1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": true
+    },
+    {
+      "name": "coaster_price_up",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 4,
+        "delta_raw": 1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "carousel_price_up",
+      "kind": "ride_price_delta",
+      "args": {
+        "ride_id": 5,
+        "delta_raw": 1,
+        "max_price_raw": 100
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "hire_handyman",
+      "kind": "staff_hire",
+      "args": {
+        "staff_type": "handyman",
+        "min_cash_raw": 200,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "hire_mechanic",
+      "kind": "staff_hire",
+      "args": {
+        "staff_type": "mechanic",
+        "min_cash_raw": 200,
+        "max_uses_per_episode": 2
+      },
+      "enabled": true,
+      "tested": false
+    },
+    {
+      "name": "repay_loan",
+      "kind": "loan_repay",
+      "args": {
+        "amount": 100,
+        "min_cash_raw": 3100,
+        "max_uses_per_episode": 3
+      },
+      "enabled": true,
+      "tested": false
+    }
+  ]
+}
