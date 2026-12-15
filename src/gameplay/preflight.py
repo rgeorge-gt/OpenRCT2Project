@@ -32,6 +32,17 @@ def validate_integrated(env, args, report):
         report['projected_advancement_hours']=round(hours,2)
         other=max(0.,elapsed-advance); report['measured_other_seconds_per_decision']=round(other,3)
         projected=hours+(decisions*other+episodes*env.reset_diagnostics['total_s'])/3600
+        if args.reward_scheme=='integrated_magnitude_v3':
+            # Previous v0.6.0 training averaged ~3.30s non-advance per decision.
+            # Use actual native remaining ticks from the baseline, plus overhead buffer.
+            d=env.last_snapshot['date']
+            remaining=max(0,(env.deadline_year*8-d['monthsElapsed'])*16384-d['monthProgress']//4+actual)
+            train_decisions=args.q_episodes*((remaining+args.ticks-1)//args.ticks)+args.ppo_timesteps
+            eval_decisions=6*args.eval_episodes*((remaining+args.ticks-1)//args.ticks)
+            projected=((train_decisions+eval_decisions)*args.ticks/speed
+                       +train_decisions*max(other,3.30)+eval_decisions*max(other,1.0)
+                       +episodes*env.reset_diagnostics['total_s']+180)/3600
+            report['deadline_projection_basis']='v0.6.0 observed non-advance timings; approximate native remaining ticks; 3-minute reserve'
         report['projected_total_hours_at_baseline']=round(projected,2)
         print(f'Native advancement: {speed:.1f} ticks/s; projected total {projected:.2f} h at initial park size (not a guarantee)',flush=True)
         if speed < args.min_native_tps or projected > args.max_native_hours:
@@ -113,7 +124,7 @@ def validate_integrated(env, args, report):
             report['construction_warnings']=env._construction_warnings
             raise RuntimeError('Mandatory connected path extension gate failed; inspect integrated_preflight.json. No training started.')
     finally: env.close()
-    if args.reward_scheme=='integrated_magnitude_v2':
+    if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3'):
         from gameplay.path_development import execute_path_edit
         report['expanded_path_checks']={}
         # Test new families separately, retaining mandatory core gates above.

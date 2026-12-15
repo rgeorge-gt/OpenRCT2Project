@@ -38,7 +38,7 @@ def main():
     summary=[]
     for policy,rs in groups.items():
         row={'policy':policy,'completed_evaluations':len(rs),'wins':sum(r['status']=='completed' for r in rs),'failures':sum(r['status']=='failed' for r in rs)}
-        for k in ('guests_final','rating_final','happiness_final','cash_change_raw','debt_adjusted_cash_change_raw','operating_profit_raw','return','rides_built','shops_built','rides_demolished','shops_demolished','action_errors'):row[k]=mean(rs,k)
+        for k in ('guests_final','rating_final','happiness_final','cash_change_raw','loan_change_raw','debt_adjusted_cash_change_raw','operating_profit_raw','return','rides_built','shops_built','rides_demolished','shops_demolished','action_errors'):row[k]=mean(rs,k)
         summary.append(row)
     write_csv(out/'policy_comparison.csv',summary)
     frequencies=Counter((r['policy'],r.get('action_kind',''),r['action'],bool(r.get('action_error'))) for r in steps)
@@ -73,7 +73,7 @@ def main():
         fig,ax=plt.subplots(figsize=(8,4.5));ax.barh([r['policy'] for r in summary],[r['guests_final'] for r in summary]);ax.axvline(1500,ls='--',label='Scenario target');ax.set(xlabel='Mean final guests',title='Native scenario evaluation');ax.legend();fig.tight_layout();fig.savefig(out/'final_guests.png',dpi=180);plt.close(fig)
         fig,ax=plt.subplots(figsize=(8,4.5));ax.barh([r['policy'] for r in summary],[r['operating_profit_raw'] for r in summary]);ax.axvline(0,color='black',lw=.8);ax.set(xlabel='Mean operating profit (raw units)',title='Operating performance');fig.tight_layout();fig.savefig(out/'operating_profit.png',dpi=180);plt.close(fig)
     if steps:
-        for metric,label in [('guests','Guests'),('rating','Park rating'),('cash_raw','Cash (raw units)')]:
+        for metric,label in [('guests','Guests'),('rating','Park rating'),('cash_raw','Cash (raw units)'),('bank_loan_raw','Outstanding loan (raw units)')]:
             fig,ax=plt.subplots(figsize=(8,4.5)); series=defaultdict(list)
             for r in steps:series[(r['policy'],r['eval_episode'])].append(r)
             for (policy,ep),rs in series.items():

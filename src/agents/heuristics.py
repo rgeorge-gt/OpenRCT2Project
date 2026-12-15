@@ -47,13 +47,13 @@ def integrated_heuristic(env, mask, *, develop=True):
     def pick(predicate):
         return next((i for i,a in legal if predicate(a)), None)
     def by_kind(kind): return pick(lambda a:a.kind==kind)
-    if s['rating']<650 or s['guests']>200 or env.reward_scheme=='integrated_magnitude_v2':
+    if s['rating']<650 or s['guests']>200 or env.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3'):
         for t,ratio in [('mechanic',8),('handyman',250)]:
             target=max(1,(len(rides) if t=='mechanic' else s['guests'])//ratio)
-            if cash>(2000 if env.reward_scheme=='integrated_magnitude_v2' else 8000) and sum(x['staff_type']==t for x in staff)<target:
+            if cash>(2000 if env.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') else 8000) and sum(x['staff_type']==t for x in staff)<target:
                 i=pick(lambda a:a.kind=='staff_hire' and a.args['staff_type']==t)
                 if i is not None:return i
-    if env.reward_scheme=='integrated_magnitude_v2' and cash<10000:
+    if env.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') and cash<10000:
         i=by_kind('loan_borrow')
         if i is not None:return i
     if develop:
@@ -79,7 +79,7 @@ def integrated_heuristic(env, mask, *, develop=True):
     if cash>25000:
         i=by_kind('loan_repay')
         if i is not None:return i
-    if env.reward_scheme=='integrated_magnitude_v2' and (s['rating']<650 or (s.get('guest_happiness',{}).get('mean_happiness') or 0)<170):
+    if env.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') and (s['rating']<650 or (s.get('guest_happiness',{}).get('mean_happiness') or 0)<170):
         i=pick(lambda a:a.kind in ('ride_price_delta','shop_price_delta') and a.args.get('delta_raw',0)<0)
         if i is not None:return i
     if env.steps%4==0:

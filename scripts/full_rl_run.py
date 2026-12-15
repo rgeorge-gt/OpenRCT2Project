@@ -36,6 +36,7 @@ from gameplay.catalog import read_catalog
 from agents.heuristics import economic_heuristic_policy, integrated_heuristic
 from gameplay.preflight import validate_integrated
 from rewards.objectives import ScenarioSignWeights
+from rewards.integrated import WEIGHTS, V2_WEIGHTS, V3_WEIGHTS
 
 BASE=Path.home()/'Library/Application Support/OpenRCT2/save/RL_Economic_Baseline.park'
 ECONOMIC=ROOT/'config/actions_training_verified.json'
@@ -154,9 +155,13 @@ def log_training_step(output, phase, attempt, step, obs, action, reward, info, e
     with (output/'training_steps.jsonl').open('a') as f:f.write(json.dumps(row,default=str)+'\n')
 
 
+def decision_gamma(args):
+    # Keep the discount per native tick constant across decision intervals.
+    return .9975 ** (args.ticks/1024) if args.reward_scheme=='integrated_magnitude_v3' else .9975
+
 def train_q(args, output):
     env=make_env(args)
-    agent=TabularQAgent(env.action_space.n, env.observation_space.shape[0], seed=args.seed, config=QConfig(epsilon=.7,gamma=.9975) if args.reward_scheme=='integrated_magnitude_v2' else None)
+    agent=TabularQAgent(env.action_space.n, env.observation_space.shape[0], seed=args.seed, config=QConfig(epsilon=.7,gamma=decision_gamma(args)) if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') else None)
     records=[]
     try:
         checkpoint = output/'q_policy.npz'
@@ -174,7 +179,7 @@ def train_q(args, output):
                 mask=env.get_action_mask()
                 action=agent.act(obs, mask=mask, training=True)
                 nxt, reward, terminated, truncated, info=env.step(action)
-                if args.reward_scheme=='integrated_magnitude_v2':log_training_step(output,'q',attempt,t+1,nxt,action,reward,info,env,terminated,truncated)
+                if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3'):log_training_step(output,'q',attempt,t+1,nxt,action,reward,info,env,terminated,truncated)
                 done=terminated or truncated
                 next_mask=None if done else env.get_action_mask()
                 agent.update(obs, action, reward, nxt, done, next_mask=next_mask)
@@ -196,6 +201,7 @@ def train_q(args, output):
                         'startup_tick_offset': initial['reset_diagnostics']['startup_tick_offset'],
                         'rating_final': env.last_snapshot['rating'],
                         'cash_final_raw': env.last_snapshot['cash'],
+                        'loan_final_raw': env.last_snapshot['bank_loan'],
                         'simulated_ticks': env.last_snapshot['ticks'] - initial['initial_state']['ticks']})
             if args.mode=="scenario_native":row["development_actions"]=dict(dev)
             records.append(row)
@@ -231,7 +237,7 @@ def train_ppo(args, output):
                       'with a fresh park; interrupted trajectory is not replayed.', flush=True)
         else:
             model = create_ppo(env, seed=args.seed, n_steps=args.ppo_rollout,
-                               batch_size=args.ppo_batch, device='cpu', **({'gamma':.9975} if args.reward_scheme=='integrated_magnitude_v2' else {}))
+                               batch_size=args.ppo_batch, device='cpu', **({'gamma':decision_gamma(args)} if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') else {}))
         records = list(getattr(model, 'experiment_episodes', []))
         atomic_json(output/'ppo_training.json', records)
 
@@ -251,7 +257,7 @@ def train_ppo(args, output):
                 info = self.locals['infos'][0]
                 self.errors += bool(info.get('action_error'))
                 self.steps += 1
-                if args.reward_scheme=='integrated_magnitude_v2':
+                if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3'):
                     terminal=bool(self.locals['dones'][0])
                     observation=info.get('terminal_observation') if terminal else self.locals['new_obs'][0]
                     log_training_step(output,'ppo',self.attempt,self.num_timesteps,observation,self.locals['actions'][0],self.locals['rewards'][0],info,env,terminal and not info.get('TimeLimit.truncated',False),terminal and info.get('TimeLimit.truncated',False))
@@ -297,7 +303,7 @@ def main():
                    default='economic_2_month')
     p.add_argument('--finance-store',type=Path,default=None,
                    help='OpenRCT2 plugin.store.json (default Mac user-data directory)')
-    p.add_argument('--reward-scheme',choices=('scenario_weighted_sign','economic_magnitude','legacy_scenario','integrated_magnitude','integrated_magnitude_v2'),
+    p.add_argument('--reward-scheme',choices=('scenario_weighted_sign','economic_magnitude','legacy_scenario','integrated_magnitude','integrated_magnitude_v2','integrated_magnitude_v3'),
                    default='scenario_weighted_sign',help='Scenario-first by default; older rewards remain available')
     p.add_argument('--reward-config',type=Path,default=ROOT/'config/scenario_reward_weights.json')
     p.add_argument('--q-episodes',type=int,default=None)
@@ -326,7 +332,7 @@ def main():
     p.add_argument("--max-native-hours",type=float,default=8)
     args=p.parse_args()
     if args.mode == "scenario_native":
-        if args.reward_scheme not in ("integrated_magnitude","integrated_magnitude_v2"): p.error("Use an integrated reward")
+        if args.reward_scheme not in ("integrated_magnitude","integrated_magnitude_v2","integrated_magnitude_v3"): p.error("Use an integrated reward")
         if args.allow_short_smoke or args.fast_smoke: p.error("Native scenario cannot use smoke horizon")
         args.catalog=args.catalog or ROOT/"config/actions_integrated_native.json"
         args.steps=args.steps or 132
@@ -427,9 +433,10 @@ def main():
     configuration = {
         **{k:str(v.resolve()) if isinstance(v,Path) else v for k,v in vars(args).items()
            if k not in ('resume','output') and (args.mode=='scenario_native' or k not in ('min_native_tps','max_native_hours'))},
-        'run_schema': 6 if args.reward_scheme=='integrated_magnitude_v2' else 5 if args.mode=='scenario_native' else 3,
-        **({'fast_binary':os.environ.get('OPENRCT2_RL_FAST_BINARY','stock'), 'integrated_reward_weights':getattr(__import__('rewards.integrated',fromlist=['WEIGHTS','V2_WEIGHTS']), 'V2_WEIGHTS' if args.reward_scheme=='integrated_magnitude_v2' else 'WEIGHTS')} if args.mode=='scenario_native' else {}),
-        **({'source_sha256':hashlib.sha256(b''.join(p.read_bytes() for p in sorted((ROOT/'src').rglob('*.py')))+Path(__file__).read_bytes()).hexdigest()} if args.reward_scheme=='integrated_magnitude_v2' else {}),
+        'run_schema': 7 if args.reward_scheme=='integrated_magnitude_v3' else 6 if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') else 5 if args.mode=='scenario_native' else 3,
+        **({'fast_binary':os.environ.get('OPENRCT2_RL_FAST_BINARY','stock'), 'integrated_reward_weights':(V3_WEIGHTS if args.reward_scheme=='integrated_magnitude_v3' else V2_WEIGHTS if args.reward_scheme=='integrated_magnitude_v2' else WEIGHTS)} if args.mode=='scenario_native' else {}),
+        **({'source_sha256':hashlib.sha256(b''.join(p.read_bytes() for p in sorted((ROOT/'src').rglob('*.py')))+Path(__file__).read_bytes()).hexdigest()} if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') else {}),
+        **({'discount_gamma':decision_gamma(args)} if args.reward_scheme=='integrated_magnitude_v3' else {}),
         'baseline_sha256': hashlib.sha256(args.baseline.read_bytes()).hexdigest(),
         'catalog_sha256': hashlib.sha256(args.catalog.read_bytes()).hexdigest(),
         'scenario_reward_weights': (json.loads(args.reward_config.read_text())
@@ -451,9 +458,9 @@ def main():
         history=json.loads(revisions.read_text()) if revisions.exists() else []
         if args.resume and not history:
             history.append({'version':'0.5.2 or earlier','note':'Existing checkpoint predates explicit revision tracking'})
-        history.append({'version':'0.6.0','resumed':bool(args.resume),
+        history.append({'version':'0.7.0' if args.reward_scheme=='integrated_magnitude_v3' else '0.6.0','resumed':bool(args.resume),
                         'utc':datetime.now(timezone.utc).isoformat(),
-                        'note':'v0.6.0 integrated development and external experiment storage; configuration fingerprint enforced'})
+                        'note':'Debt-focused reward ablation; external storage and configuration fingerprint enforced' if args.reward_scheme=='integrated_magnitude_v3' else 'v0.6.0 integrated development and external experiment storage; configuration fingerprint enforced'})
         atomic_json(revisions,history)
     status_path = output/'run_status.json'
     atomic_json(status_path, {'status': 'running', 'phase': 'q_learning'})
@@ -501,6 +508,8 @@ def run_experiment(args, output, status_path):
         policies['development_heuristic']=lambda obs,mask,env: integrated_heuristic(env,mask,develop=True)
     if ppo is not None:
         policies['masked_ppo']=lambda obs, mask, env: int(ppo.predict(obs,action_masks=mask,deterministic=True)[0])
+    if args.reward_scheme=='integrated_magnitude_v3':
+        policies={name:policies[name] for name in ('wait','q_learning','masked_ppo','random_legal','profit_heuristic','development_heuristic')}
     env=make_env(args)
     journal = output/'evaluation_checkpoint.json'
     saved = json.loads(journal.read_text()) if args.resume and journal.exists() else {'rows': [], 'steps': []}

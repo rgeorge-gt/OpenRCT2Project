@@ -54,3 +54,31 @@ def integrated_reward_v2(before, after, ticks):
        'native_victory':w['native_victory'] if terminal and after['scenario_status']=='completed' else 0.,
        'native_failure':w['native_failure'] if terminal and after['scenario_status']=='failed' else 0.}
     return float(sum(c.values())),{**financial,'components':c,'operating_profit_rate_raw_per_1024_ticks':financial['operating_profit_raw']*1024/max(1,ticks)}
+
+
+# Debt-focused ablation: weights are experimental, not learned or calibrated.
+# Recurring penalties use native months (16,384 ticks), independent of action frequency.
+V3_WEIGHTS={**V2_WEIGHTS, 'debt_adjusted_cash':40., 'operating_profit':40.,
+            'cash_reserve':4., 'new_borrowing':50., 'debt_repayment':25.,
+            'excess_debt_time':20.}
+
+def debt_components(loan_before, loan_after, initial_loan, ticks):
+    """Net observed native loan changes only; no outcome/finance writes."""
+    scale=max(100000., float(initial_loan))
+    delta=float(loan_after)-float(loan_before)
+    return {'new_borrowing':-V3_WEIGHTS['new_borrowing']*max(0.,delta)/scale,
+            'debt_repayment':V3_WEIGHTS['debt_repayment']*max(0.,-delta)/scale,
+            'excess_debt_time':-V3_WEIGHTS['excess_debt_time']*max(0.,float(loan_after)-float(initial_loan))/scale*max(0,ticks)/16384}
+
+def rescale_v2_components(components, loan_before, loan_after, initial_loan, ticks):
+    """Shared by live v3 and retrospective scoring; does not simulate a policy."""
+    c=dict(components)
+    for k in ('debt_adjusted_cash','operating_profit','cash_reserve'):
+        c[k]=c[k]*V3_WEIGHTS[k]/V2_WEIGHTS[k]
+    c.update(debt_components(loan_before,loan_after,initial_loan,ticks))
+    return c
+
+def integrated_reward_v3(before, after, ticks, *, initial_loan=100000):
+    _, details=integrated_reward_v2(before,after,ticks)
+    c=rescale_v2_components(details['components'],before['bank_loan'],after['bank_loan'],initial_loan,ticks)
+    return float(sum(c.values())), {**details,'components':c}
