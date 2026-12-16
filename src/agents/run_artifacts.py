@@ -34,6 +34,7 @@ def save_q(path, agent, records):
         np.savez_compressed(f,
             states=np.asarray(states, dtype=np.int32).reshape(-1, agent.obs_dim),
             values=np.asarray([agent.q[k] for k in states], dtype=np.float64).reshape(-1, agent.n_actions),
+            visits=np.asarray([agent.visits.get(k,np.zeros(agent.n_actions,dtype=np.int64)) for k in states],dtype=np.int64).reshape(-1,agent.n_actions),
             metadata=json.dumps({'schema': 'crazy-castle-q-v3', 'edges': agent.edges,
                                  'config': asdict(agent.config), 'rng': agent.rng.bit_generator.state,
                                  'records': records}))
@@ -48,6 +49,7 @@ def load_q(path, agent):
         if data['states'].shape[1] != agent.obs_dim or data['values'].shape != (len(data['states']), agent.n_actions):
             raise RuntimeError('Incompatible Q checkpoint shape')
         agent.q = {tuple(k): v.copy() for k, v in zip(data['states'], data['values'])}
+        agent.visits = {tuple(k):v.copy() for k,v in zip(data['states'],data['visits'])} if 'visits' in data else {}
         for k, v in meta['config'].items():
             setattr(agent.config, k, v)
         agent.rng.bit_generator.state = meta['rng']

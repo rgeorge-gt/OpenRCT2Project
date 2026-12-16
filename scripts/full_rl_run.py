@@ -34,6 +34,8 @@ from agents.run_artifacts import atomic_json, atomic_csv, save_q, load_q, save_p
 from env.openrct2_env import OpenRCT2Env
 from gameplay.catalog import read_catalog
 from agents.heuristics import economic_heuristic_policy, integrated_heuristic
+from agents.strategic import strategic_policy, guided_action, curriculum_plan
+from agents.offline_replay import load_transitions, warmstart
 from gameplay.preflight import validate_integrated
 from rewards.objectives import ScenarioSignWeights
 from rewards.integrated import WEIGHTS, V2_WEIGHTS, V3_WEIGHTS
@@ -96,6 +98,7 @@ def do_episode(env, policy_name, policy, seed, trace=None, eval_episode=None):
                 'interval_operating_profit_raw': info.get('operating_profit_delta_raw'),
                 'operating_profit_rate_raw_per_1024_ticks': info.get('operating_profit_rate_raw_per_1024_ticks'),
                 'native_scenario_status': now['scenario_status'],
+                **({'legal_actions':int(np.count_nonzero(mask)),'policy_fallback':getattr(env,'_last_policy_fallback',False),'ppo_wait_probability':getattr(env,'_ppo_wait_probability',''),'ppo_entropy':getattr(env,'_ppo_entropy','')} if getattr(env,'v080_eval_diagnostics',False) else {}),
                 **({'action_kind':info['action_kind'],'action_result':json.dumps(result,default=str),'finance_ledger_delta_raw':json.dumps(info.get('finance_ledger_delta_raw') or {}),'date':json.dumps(now.get('date',{})), 'legal_development_slots':sum(bool(m) and a.kind in ('flat_ride_build','stall_build','ride_demolish','shop_demolish') for m,a in zip(mask,env.specs))} if env.mode=='scenario_native' else {}),
             })
         if terminated or truncated:
@@ -145,13 +148,13 @@ def do_episode(env, policy_name, policy, seed, trace=None, eval_episode=None):
     }
 
 
-def log_training_step(output, phase, attempt, step, obs, action, reward, info, env, terminated=False, truncated=False):
+def log_training_step(output, phase, attempt, step, obs, action, reward, info, env, terminated=False, truncated=False, **extra):
     s=info['native_metrics']
     row=dict(phase=phase,attempt=attempt,step=int(step),action_index=int(action),observation=np.asarray(obs).tolist(),reward=float(reward),
              action=info['action_name'],action_kind=info['action_kind'],executed=info['action_executed'],error=info['action_error'],result=info['action_result'],
              reward_components=info['reward_details']['components'],cash_raw=s['cash'],loan_raw=s['bank_loan'],guests=s['guests'],rating=s['rating'],
              happiness=info['native_happiness'],date=s.get('date'),ticks=s['ticks'],operating_profit_raw=info.get('operating_profit_delta_raw'),
-             finance_ledger_delta_raw=info.get('finance_ledger_delta_raw'),runtime=info['runtime_timing'],scenario_status=info['scenario_status'],terminated=bool(terminated),truncated=bool(truncated))
+             finance_ledger_delta_raw=info.get('finance_ledger_delta_raw'),runtime=info['runtime_timing'],scenario_status=info['scenario_status'],terminated=bool(terminated),truncated=bool(truncated), **extra)
     with (output/'training_steps.jsonl').open('a') as f:f.write(json.dumps(row,default=str)+'\n')
 
 
@@ -163,33 +166,62 @@ def train_q(args, output):
     env=make_env(args)
     agent=TabularQAgent(env.action_space.n, env.observation_space.shape[0], seed=args.seed, config=QConfig(epsilon=.7,gamma=decision_gamma(args)) if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') else None)
     records=[]
+    adaptive=getattr(args,'strategic_v080',False)
+    replay=[]
+    if adaptive:
+        env.heuristic_probe_passed=bool(getattr(args,"heuristic_probe_passed",False))
+        agent.config.supported_only=True
+        agent.edges[6]=(1.01,1.5,2.5);agent.edges[7]=();agent.edges[19]=()
+        for run in args.replay_dir:
+            transitions, audit=load_transitions(run,args.catalog,args.baseline,args.ticks)
+            replay.extend(transitions);print('Offline replay:',run,audit,flush=True)
+            atomic_json(output/('replay_'+Path(run).name+'.json'),audit)
+        updates=warmstart(agent,replay,passes=args.replay_passes,seed=args.seed)
+        atomic_json(output/'offline_replay.json',{'transitions':len(replay),'updates':updates,'source_runs':[str(p) for p in args.replay_dir], 'method':'behavior-supported Q updates; no evaluation data'})
+        save_q(output/'q_offline_policy.npz',agent,[])
+        print('Offline Q warmstart updates:',updates,flush=True)
+    schedule=(curriculum_plan() if adaptive else []) + [('full',None)]*args.q_episodes
+    live_replay=[]
     try:
         checkpoint = output/'q_policy.npz'
         if args.resume and checkpoint.exists():
             records = load_q(checkpoint, agent)
             atomic_json(output/'q_training.json', records)
             print(f'Resuming Q from {len(records)} completed episodes', flush=True)
-        for episode in range(len(records), args.q_episodes):
+        for episode in range(len(records), len(schedule)):
+            stage, horizon=schedule[episode]
+            env.curriculum_ticks=horizon
             obs, initial=env.reset(seed=args.seed+episode)
+            action_sources=Counter()
+            print("Q training stage:",stage,"horizon:",horizon,flush=True)
             total=0.0
             attempt=f"q-{episode}-{datetime.now(timezone.utc).isoformat()}"
             errors=0
             dev=Counter()
             for t in range(args.steps):
                 mask=env.get_action_mask()
-                action=agent.act(obs, mask=mask, training=True)
+                if adaptive:
+                    progress=(episode+(t/max(1,args.steps)))/max(1,len(schedule))
+                    action,source=guided_action(agent,obs,mask,env,min(1.,progress),stage)
+                else:
+                    action=agent.act(obs, mask=mask, training=True);source='epsilon_greedy'
+                action_sources[source]+=1
                 nxt, reward, terminated, truncated, info=env.step(action)
-                if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3'):log_training_step(output,'q',attempt,t+1,nxt,action,reward,info,env,terminated,truncated)
+                if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3'):log_training_step(output,'q',attempt,t+1,nxt,action,reward,info,env,terminated,truncated, **({'before_observation':obs.tolist(),'before_mask':mask.tolist(),'next_mask':info['action_mask'],'ticks_advanced':info['ticks_advanced'],'stage':stage,'action_source':source} if adaptive else {}))
                 done=terminated or truncated
-                next_mask=None if done else env.get_action_mask()
-                agent.update(obs, action, reward, nxt, done, next_mask=next_mask)
+                next_mask=None if terminated else env.get_action_mask()
+                # Curriculum truncation is not native failure. Bootstrap from real next state.
+                agent.update(obs, action, reward, nxt, terminated if adaptive else done, next_mask=next_mask,
+                             gamma=.9975**(info['ticks_advanced']/1024) if adaptive else None)
+                if adaptive and not info['action_error']:
+                    live_replay.append((obs.copy(),action,float(reward),nxt.copy(),terminated,np.asarray(info['action_mask'],dtype=bool),info['ticks_advanced']))
                 total += float(reward)
                 errors += bool(info['action_error'])
                 if not info['action_error'] and (info.get("action_result") or {}).get("built"):dev[info["action_kind"]]+=1
                 if not info['action_error'] and (info.get("action_result") or {}).get("demolished"):dev[info["action_kind"]]+=1
                 obs=nxt
                 if (t+1) % args.progress_every == 0:
-                    print(f'Q episode {episode+1}/{args.q_episodes}: {t+1}/{args.steps} decisions; reward={total:.3f}', flush=True)
+                    print(f'Q episode {episode+1}/{len(schedule)} ({stage}): {t+1}/{args.steps} decisions; reward={total:.3f}', flush=True)
                 if done:
                     break
             # Decrease exploration without making learning fully greedy.
@@ -204,6 +236,7 @@ def train_q(args, output):
                         'loan_final_raw': env.last_snapshot['bank_loan'],
                         'simulated_ticks': env.last_snapshot['ticks'] - initial['initial_state']['ticks']})
             if args.mode=="scenario_native":row["development_actions"]=dict(dev)
+            if adaptive:row.update(stage=stage,curriculum_truncated=bool(info.get('curriculum_truncated')),action_sources=dict(action_sources))
             records.append(row)
             atomic_json(output/'baseline_reference.json', args.baseline_reference)
             save_q(checkpoint, agent, records)
@@ -211,6 +244,13 @@ def train_q(args, output):
             print('Q',row,flush=True)
     finally:
         env.close()
+    if adaptive and args.masked_dqn:
+        from agents.masked_dqn import MaskedDQN
+        dqn=MaskedDQN(agent.n_actions,args.seed)
+        loss=dqn.train(replay+live_replay,steps=args.dqn_updates)
+        dqn.save(output/'dqn_policy.pt')
+        atomic_json(output/'dqn_training.json',{'historical_transitions':len(replay),'live_q_transitions':len(live_replay),'gradient_updates':args.dqn_updates,'loss_every_100':loss,'method':'masked Double DQN; behavior-supported historical backups; no additional live episodes'})
+        agent.dqn=dqn
     return agent
 
 
@@ -223,6 +263,8 @@ def train_ppo(args, output):
     except ImportError as exc:
         raise RuntimeError('Install PPO dependencies with pip install -e ".[rl]"') from exc
     env=make_env(args)
+    if getattr(args,"strategic_v080",False):
+        env.curriculum_schedule=[h for _,h in curriculum_plan()]
     try:
         from sb3_contrib import MaskablePPO
         from stable_baselines3.common.callbacks import BaseCallback
@@ -237,7 +279,11 @@ def train_ppo(args, output):
                       'with a fresh park; interrupted trajectory is not replayed.', flush=True)
         else:
             model = create_ppo(env, seed=args.seed, n_steps=args.ppo_rollout,
-                               batch_size=args.ppo_batch, device='cpu', **({'gamma':decision_gamma(args)} if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') else {}))
+                               batch_size=args.ppo_batch, device='cpu', **({'gamma':decision_gamma(args)} if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') else {}), **({'ent_coef':.02} if getattr(args,'strategic_v080',False) else {}))
+            if getattr(args,'strategic_v080',False):
+                from agents.ppo_warmstart import warmstart_ppo
+                audit=warmstart_ppo(model,output/'training_steps.jsonl') if getattr(args,"heuristic_probe_passed",False) else {"used":0,"reason":"candidate heuristic did not pass live stabilization probe"}
+                atomic_json(output/'ppo_warmstart.json',audit)
         records = list(getattr(model, 'experiment_episodes', []))
         atomic_json(output/'ppo_training.json', records)
 
@@ -260,7 +306,7 @@ def train_ppo(args, output):
                 if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3'):
                     terminal=bool(self.locals['dones'][0])
                     observation=info.get('terminal_observation') if terminal else self.locals['new_obs'][0]
-                    log_training_step(output,'ppo',self.attempt,self.num_timesteps,observation,self.locals['actions'][0],self.locals['rewards'][0],info,env,terminal and not info.get('TimeLimit.truncated',False),terminal and info.get('TimeLimit.truncated',False))
+                    log_training_step(output,'ppo',self.attempt,self.num_timesteps,observation,self.locals['actions'][0],self.locals['rewards'][0],info,env,terminal and not info.get('TimeLimit.truncated',False),terminal and info.get('TimeLimit.truncated',False), **({'before_observation':np.asarray(self.model._last_obs[0]).tolist(),'before_mask':np.asarray(self.locals['action_masks'][0]).tolist() if self.locals.get('action_masks') is not None else None,'next_mask':info['action_mask'],'ticks_advanced':info['ticks_advanced'],'curriculum_truncated':bool(info.get('curriculum_truncated'))} if getattr(args,'strategic_v080',False) else {}))
                 result=info.get("action_result") or {}
                 if not info.get("action_error") and (result.get("built") or result.get("demolished")):self.dev[info["action_kind"]]+=1
                 if self.locals['dones'][0]:
@@ -268,7 +314,7 @@ def train_ppo(args, output):
                                     'steps': self.steps, 'errors': self.errors,
                                     'attempt':self.attempt,'terminal_metrics':info.get('native_metrics'),
                                     'scenario_status': info.get('scenario_status'),
-                                    'success': info.get('scenario_success')})
+                                    'success': info.get('scenario_success'), **({'curriculum_truncated':bool(info.get('curriculum_truncated'))} if getattr(args,'strategic_v080',False) else {})})
                     if args.mode=='scenario_native':records[-1]['development_actions']=dict(self.dev)
                     self.dev.clear()
                     print('PPO episode', records[-1], flush=True)
@@ -330,7 +376,18 @@ def main():
                    help='Max initial clock offset; all other baseline counters remain exact')
     p.add_argument("--min-native-tps",type=float,default=120)
     p.add_argument("--max-native-hours",type=float,default=8)
+    p.add_argument('--strategic-v080',action='store_true')
+    p.add_argument('--replay-dir',type=Path,action='append',default=[])
+    p.add_argument('--replay-passes',type=int,default=4)
+    p.add_argument('--masked-dqn',action='store_true')
+    p.add_argument('--dqn-updates',type=int,default=1000)
     args=p.parse_args()
+    if args.strategic_v080:
+        if args.resume: p.error('v0.8.0 starts fresh; interrupted artifacts are retained, not resumed')
+        if args.mode!='scenario_native' or args.reward_scheme!='integrated_magnitude_v3' or args.ticks!=1024:
+            p.error('v0.8.0 requires native v3 with 1024 ticks per decision')
+        if not args.replay_dir or args.replay_passes<1 or args.dqn_updates<1:p.error('Supply compatible historical training directory and positive update counts')
+    elif args.masked_dqn or args.replay_dir:p.error('Replay and DQN require --strategic-v080')
     if args.mode == "scenario_native":
         if args.reward_scheme not in ("integrated_magnitude","integrated_magnitude_v2","integrated_magnitude_v3"): p.error("Use an integrated reward")
         if args.allow_short_smoke or args.fast_smoke: p.error("Native scenario cannot use smoke horizon")
@@ -404,6 +461,12 @@ def main():
             import stable_baselines3, sb3_contrib
         except ImportError as exc:
             p.error(f'PPO dependencies unavailable: {exc}. Install -e \".[dev,rl]\" before training.')
+    if args.strategic_v080:
+        from agents.offline_replay import sha
+        for run in args.replay_dir:
+            source=json.loads((run/'configuration.json').read_text())
+            if source['baseline_sha256']!=sha(args.baseline) or source['catalog_sha256']!=sha(args.catalog) or source['ticks']!=args.ticks:
+                p.error(f'Incompatible replay source: {run}')
     action_specs=read_catalog(args.catalog)
     unverified = [a.name for a in action_specs if a.enabled and not a.tested]
     if unverified and not args.allow_unverified_actions and args.mode != "scenario_native":
@@ -431,9 +494,9 @@ def main():
     except BlockingIOError:
         p.error('Another full RL experiment is running under this user')
     configuration = {
-        **{k:str(v.resolve()) if isinstance(v,Path) else v for k,v in vars(args).items()
+        **{k:str(v.resolve()) if isinstance(v,Path) else [str(x.resolve()) for x in v] if k=='replay_dir' else v for k,v in vars(args).items()
            if k not in ('resume','output') and (args.mode=='scenario_native' or k not in ('min_native_tps','max_native_hours'))},
-        'run_schema': 7 if args.reward_scheme=='integrated_magnitude_v3' else 6 if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') else 5 if args.mode=='scenario_native' else 3,
+        'run_schema': 8 if args.strategic_v080 else 7 if args.reward_scheme=='integrated_magnitude_v3' else 6 if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') else 5 if args.mode=='scenario_native' else 3,
         **({'fast_binary':os.environ.get('OPENRCT2_RL_FAST_BINARY','stock'), 'integrated_reward_weights':(V3_WEIGHTS if args.reward_scheme=='integrated_magnitude_v3' else V2_WEIGHTS if args.reward_scheme=='integrated_magnitude_v2' else WEIGHTS)} if args.mode=='scenario_native' else {}),
         **({'source_sha256':hashlib.sha256(b''.join(p.read_bytes() for p in sorted((ROOT/'src').rglob('*.py')))+Path(__file__).read_bytes()).hexdigest()} if args.reward_scheme in ('integrated_magnitude_v2','integrated_magnitude_v3') else {}),
         **({'discount_gamma':decision_gamma(args)} if args.reward_scheme=='integrated_magnitude_v3' else {}),
@@ -483,13 +546,36 @@ def run_experiment(args, output, status_path):
     if args.mode=="scenario_native":
         atomic_json(status_path,{"status":"running","phase":"integrated_preflight"})
         report={"passed":False}; preflight=make_env(args)
-        try:validate_integrated(preflight,args,report)
+        try:
+            validate_integrated(preflight,args,report)
+            if args.strategic_v080 and os.environ.get('OPENRCT2_RL_FAST_BINARY'):
+                from bridge.fidelity import verify_fast_fidelity
+                report['passed']=False
+                verify_fast_fidelity(preflight,args,report)
+                report['passed']=True
         except BaseException as exc:
             report["error"]=str(exc);raise
         finally:
             preflight.close();atomic_json(output/"integrated_preflight.json",report)
         atomic_json(output/"baseline_reference.json",args.baseline_reference)
         atomic_json(status_path,{"status":"running","phase":"q_learning"})
+    if getattr(args,'strategic_v080',False):
+        probe=make_env(args)
+        try:
+            obs,initial=probe.reset(seed=args.seed+500)
+            start=initial['initial_state']; total=0.; errors=0
+            for _ in range(32):
+                action=strategic_policy(probe,probe.get_action_mask(),develop=False,stage='stabilize')
+                obs,r,done,trunc,info=probe.step(action);total+=r;errors+=bool(info['action_error'])
+                if done or trunc:break
+            s=probe.last_snapshot
+            args.heuristic_probe_passed=(s['rating']>=600 and s['guests']>=start['guests'] and s['bank_loan']<=start['bank_loan']+20000 and s['cash']>=0 and errors<=2)
+            audit={'passed':args.heuristic_probe_passed,'steps':probe.steps,'return':total,'errors':errors,
+                   'initial_guests':start['guests'],'final_guests':s['guests'],'final_rating':s['rating'],
+                   'final_cash_raw':s['cash'],'final_loan_raw':s['bank_loan'], 'native_status':s['scenario_status'],
+                   'role':'short stabilization probe; not a four-year evaluation or expert certification'}
+            atomic_json(output/'strategic_heuristic_probe.json',audit);print('Strategic heuristic probe:',audit,flush=True)
+        finally:probe.close()
     q=train_q(args,output)
     atomic_json(status_path, {'status': 'running', 'phase': 'ppo'})
     ppo=train_ppo(args,output)
@@ -510,8 +596,29 @@ def run_experiment(args, output, status_path):
         policies['masked_ppo']=lambda obs, mask, env: int(ppo.predict(obs,action_masks=mask,deterministic=True)[0])
     if args.reward_scheme=='integrated_magnitude_v3':
         policies={name:policies[name] for name in ('wait','q_learning','masked_ppo','random_legal','profit_heuristic','development_heuristic')}
+    if getattr(args,"strategic_v080",False):
+        # Preserve the six original definitions; add improved baseline and optional DQN.
+        policies['strategic_heuristic']=lambda obs,mask,env: strategic_policy(env,mask)
+        if args.masked_dqn: policies['masked_dqn']=lambda obs,mask,env:q.dqn.act(obs,mask)
+        policies={name:policies[name] for name in ('wait','q_learning','masked_ppo','strategic_heuristic','masked_dqn','random_legal','profit_heuristic','development_heuristic') if name in policies}
     env=make_env(args)
-    journal = output/'evaluation_checkpoint.json'
+    env.v080_eval_diagnostics=getattr(args,'strategic_v080',False)
+    if env.v080_eval_diagnostics:
+        def q_evaluation(obs,mask,env):
+            visits=q.visits.get(q.key(obs),np.zeros(q.n_actions,dtype=int))
+            env._last_policy_fallback=not bool(np.any(np.asarray(mask)&(visits>0)))
+            return q.act(obs,mask=mask,training=False)
+        policies['q_learning']=q_evaluation
+        def ppo_evaluation(obs,mask,env):
+            import torch
+            with torch.no_grad():
+                x,_=ppo.policy.obs_to_tensor(obs)
+                d=ppo.policy.get_distribution(x,action_masks=np.asarray(mask,dtype=bool)[None,:])
+                prob=d.distribution.probs.detach().cpu().numpy()[0]
+                env._ppo_wait_probability=float(prob[0]);env._ppo_entropy=float(d.entropy().detach().cpu().numpy()[0])
+                return int(np.argmax(np.where(mask,prob,-np.inf)))
+        policies['masked_ppo']=ppo_evaluation
+    journal = output/'evaluation_checkpoint.json' 
     saved = json.loads(journal.read_text()) if args.resume and journal.exists() else {'rows': [], 'steps': []}
     evaluations, evaluation_steps = saved['rows'], saved['steps']
     completed = {(r['policy'], r['eval_episode']) for r in evaluations}
@@ -524,7 +631,10 @@ def run_experiment(args, output, status_path):
                     continue
                 # Independently seed each evaluation episode, including resumed ones.
                 rng = np.random.default_rng(args.seed+1000+ep)
+                if getattr(args,'strategic_v080',False) and name=='q_learning': q.rng=np.random.default_rng(args.seed+1000+ep)
                 trace = []
+                env._last_policy_fallback=False
+                env._ppo_wait_probability="";env._ppo_entropy=""
                 row=do_episode(env,name,policy,args.seed+1000+ep,
                                trace=trace, eval_episode=ep)
                 evaluations.append(row)

@@ -6,6 +6,7 @@ ownership, research or collision rules. Composite build failures are cleaned up
 using paid native demolition/path removal, not a cash or map reset.
 """
 from dataclasses import replace
+import os
 from .catalog import ActionSpec
 from .controller import _normal_gameplay, _ok, _resolve_object, _tile
 from .construction import (_tile_elements, direction_to,
@@ -85,7 +86,7 @@ def _invented_object(game, path, research, kind):
                for r in research.get('inventedItems',[]))
 
 
-def plan_sites(game, specs, snapshot, *, blocked=frozenset()):
+def plan_sites(game, specs, snapshot, *, blocked=frozenset(), flat_cache=None):
     """Survey regardless of current cash so future cash/loan changes unmask builds.
 
     Test real path reachability for every candidate's public-network anchor.
@@ -93,10 +94,10 @@ def plan_sites(game, specs, snapshot, *, blocked=frozenset()):
     """
     warnings = {}
     try:
-        survey = survey_park(game, radius=12, tile_batch=8, connected_network=True)
+        survey = survey_park(game, radius=12, tile_batch=int(os.environ.get("OPENRCT2_RL_TILE_BATCH","8")), connected_network=True)
         check = lambda p: p in survey.reachable_paths
         plans = plan_construction(survey,cash_raw=10**9, max_per_kind=8,
-                                  anchor_reachable=check,max_native_anchor_checks=max(32,len(survey.reachable_paths)))
+                                  anchor_reachable=check,max_native_anchor_checks=max(32,len(survey.reachable_paths)),flat_cache=flat_cache)
         warnings['site_diagnostics']=survey_diagnostics(survey)
         warnings['site_diagnostics']['plans_by_kind']={k:sum(p['kind']==k for p in plans) for k in ('flat_ride_build','stall_build','path_line')}
         by_kind = {}

@@ -43,7 +43,9 @@ def advance_native(game, requested_ticks, *, scheduler=False):
     sock = getattr(getattr(game, '_connection', None), '_socket', None)
     if sock is not None:
         sock.settimeout(300.0)
-    if not scheduler:
+    if scheduler:
+        set_native_speed(game, 1)
+    else:
         set_native_speed(game, 4)
     try:
         with fast_window():

@@ -24,7 +24,7 @@ def recv_line_utf8(self):
             decoded = line.decode('utf-8')
             del pending[:end + 1]
             return decoded
-        chunk = self._socket.recv(4096)
+        chunk = self._socket.recv(65536)
         if not chunk:
             raise ConnectionError('Bridge closed the connection before a complete NDJSON frame')
         pending.extend(chunk)

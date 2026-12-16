@@ -10,6 +10,8 @@ from __future__ import annotations
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass, field
 from typing import Any, Callable
+from functools import cached_property
+from copy import deepcopy
 
 from .catalog import ActionSpec
 
@@ -53,11 +55,11 @@ class MapCell:
     y: int
     elements: tuple[dict,...]
 
-    @property
+    @cached_property
     def surface(self) -> dict | None:
         return next((e for e in self.elements if e.get('type') == 'surface'),None)
 
-    @property
+    @cached_property
     def owned_flat_clear(self) -> bool:
         surface = self.surface
         if not surface:
@@ -70,7 +72,7 @@ class MapCell:
         return not any(e.get('type')!='surface' and not e.get('isGhost',False)
                        for e in self.elements)
 
-    @property
+    @cached_property
     def surface_z(self) -> int | None:
         return self.surface.get('baseZ') if self.surface else None
 
@@ -84,8 +86,26 @@ class Survey:
     reachable_paths: frozenset[tuple[int,int]]
     diagnostics: dict = field(default_factory=dict)
 
+    @cached_property
+    def clear_points(self):
+        return frozenset(p for p,c in self.cells.items() if c.owned_flat_clear)
+
+    @cached_property
+    def flat_path_heights(self):
+        return {p:frozenset(e.get("baseZ") for e in self.paths.get(p,[]) if not e.get("isQueue",False) and e.get("slopeDirection") is None) for p in self.reachable_paths}
+
+    @cached_property
+    def geometry_rows(self):
+        # Exact row bitmaps, grouped by native Z. No probabilistic hashes.
+        clear=defaultdict(lambda:defaultdict(int)); paths=defaultdict(lambda:defaultdict(int))
+        for x,y in self.clear_points:
+            clear[self.cells[x,y].surface_z][y] |= 1<<x
+        for (x,y),heights in self.flat_path_heights.items():
+            for z in heights:paths[z][y] |= 1<<x
+        return clear,paths
+
     def is_clear(self, p):
-        return p in self.cells and self.cells[p].owned_flat_clear
+        return p in self.clear_points
 
     def is_path(self, p):
         return p in self.reachable_paths
@@ -290,10 +310,7 @@ def survey_park(game, *, center: tuple[int,int] | None=None, radius=14, tile_bat
 
 
 def _matches_normal_path_height(survey: Survey, p: tuple[int, int], z: int) -> bool:
-    return p in survey.reachable_paths and any(
-        not e.get('isQueue', False) and e.get('baseZ') == z and e.get('slopeDirection') is None
-        for e in survey.paths.get(p, [])
-    )
+    return z in survey.flat_path_heights.get(p, ())
 
 
 def route_to_main_path(
@@ -374,6 +391,7 @@ def _flat_candidate(survey: Survey, x: int, y: int, *, max_new_tiles: int = 12) 
             continue
         access_options.append((access, outward))
     choices = []
+    best_score = float("inf")
     for entrance, entrance_out in access_options:
         entry_route = route_to_main_path(
             survey, entrance_out, z,
@@ -381,6 +399,8 @@ def _flat_candidate(survey: Survey, x: int, y: int, *, max_new_tiles: int = 12) 
             max_new_tiles=max_new_tiles, require_new_path=True,
         )
         if entry_route is None:
+            continue
+        if len(entry_route['tiles']) > best_score:
             continue
         used = {tuple(p) for p in entry_route['tiles']}
         for exit_pos, exit_out in access_options:
@@ -395,7 +415,9 @@ def _flat_candidate(survey: Survey, x: int, y: int, *, max_new_tiles: int = 12) 
             if exit_route is None:
                 continue
             score = len(entry_route['tiles']) + len(exit_route['tiles'])
-            choices.append((score, entrance, exit_pos, entry_route, exit_route))
+            if score <= best_score:
+                best_score = score
+                choices.append((score, entrance, exit_pos, entry_route, exit_route))
     if not choices:
         return None
     score, entrance, exit_pos, entry_route, exit_route = min(
@@ -417,10 +439,30 @@ def _flat_candidate(survey: Survey, x: int, y: int, *, max_new_tiles: int = 12) 
     }
 
 
+def cached_flat_candidate(survey, x, y, cache):
+    """Reuse exact 3x3 route geometry only if all relevant clear/path bits match.
+
+    Outward access starts at most four tiles from origin; BFS examines at most
+    12 further tiles (including final anchor). Every dependency is within this
+    rectangle. Fresh native survey still occurs; this is not stale map reuse.
+    """
+    if not survey.cleared_rect(x,y,3,3):return None
+    z=survey.cells[x,y].surface_z
+    lo=max(0,x-14);hi=x+16; bitmask=(1<<(hi-lo+1))-1
+    clear,paths=survey.geometry_rows
+    c=clear.get(z,{});p=paths.get(z,{})
+    signature=(z,lo,tuple(((c.get(row,0)>>lo)&bitmask,(p.get(row,0)>>lo)&bitmask) for row in range(y-14,y+17)))
+    key=(x,y); prior=cache.get(key)
+    if prior is not None and prior[0]==signature:return deepcopy(prior[1])
+    result=_flat_candidate(survey,x,y)
+    cache[key]=(signature,deepcopy(result))
+    return result
+
+
 def plan_construction(survey: Survey, *, cash_raw: int, cash_reserve_raw: int=2000,
                       max_per_kind: int=4,
                       anchor_reachable: Callable[[tuple[int, int]], bool] | None = None,
-                      max_native_anchor_checks: int = 24
+                      max_native_anchor_checks: int = 24, flat_cache=None
                       ) -> list[dict[str,Any]]:
     """Map-informed candidates; unverified until native construction succeeds."""
     if cash_raw < cash_reserve_raw:
@@ -463,7 +505,7 @@ def plan_construction(survey: Survey, *, cash_raw: int, cash_reserve_raw: int=20
     x1, y1, x2, y2 = survey.area
     for y in range(y1, y2-1):
         for x in range(x1, x2-1):
-            result = _flat_candidate(survey, x, y)
+            result = _flat_candidate(survey, x, y) if flat_cache is None else cached_flat_candidate(survey,x,y,flat_cache)
             if result is not None:
                 result['min_cash_raw'] = max(3000, cash_reserve_raw)
                 flat_options.append(result)

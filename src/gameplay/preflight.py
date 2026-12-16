@@ -38,16 +38,46 @@ def validate_integrated(env, args, report):
             d=env.last_snapshot['date']
             remaining=max(0,(env.deadline_year*8-d['monthsElapsed'])*16384-d['monthProgress']//4+actual)
             train_decisions=args.q_episodes*((remaining+args.ticks-1)//args.ticks)+args.ppo_timesteps
-            eval_decisions=6*args.eval_episodes*((remaining+args.ticks-1)//args.ticks)
+            policy_count=6
+            if getattr(args,'strategic_v080',False):
+                from agents.strategic import curriculum_plan
+                train_decisions+=32+sum((h+args.ticks-1)//args.ticks for _,h in curriculum_plan())
+                policy_count+=1+int(args.masked_dqn)
+                episodes+=6+args.eval_episodes*(policy_count-6)
+            eval_decisions=policy_count*args.eval_episodes*((remaining+args.ticks-1)//args.ticks)
             projected=((train_decisions+eval_decisions)*args.ticks/speed
                        +train_decisions*max(other,3.30)+eval_decisions*max(other,1.0)
                        +episodes*env.reset_diagnostics['total_s']+180)/3600
             report['deadline_projection_basis']='v0.6.0 observed non-advance timings; approximate native remaining ticks; 3-minute reserve'
+        if getattr(args,'strategic_v080',False):
+            report['target_native_tps']=1000
+            report['training_decisions_projected']=train_decisions
+            report['eval_decisions_projected']=eval_decisions
+            report['projected_advancement_hours']=round((train_decisions+eval_decisions)*args.ticks/speed/3600,2)
         report['projected_total_hours_at_baseline']=round(projected,2)
         print(f'Native advancement: {speed:.1f} ticks/s; projected total {projected:.2f} h at initial park size (not a guarantee)',flush=True)
         if speed < args.min_native_tps or projected > args.max_native_hours:
             raise RuntimeError('Acceleration gate failed; use the local fast-engine build or reduce training budget explicitly. See docs/INTEGRATED_NATIVE.md.')
     finally: env.close()
+    if getattr(args,'strategic_v080',False):
+        # Verify the larger TCP batches and cached planner produce identical results
+        # from the same paused native map. No candidate or mask differences allowed.
+        from gameplay.integrated import plan_sites
+        env.reset(seed=args.seed)
+        saved_batch=os.environ.get('OPENRCT2_RL_TILE_BATCH','8')
+        try:
+            os.environ['OPENRCT2_RL_TILE_BATCH']='8'
+            start=perf_counter();reference,_=plan_sites(env.game,env.specs,env.last_snapshot,blocked=env._blocked_sites);reference_s=perf_counter()-start
+            os.environ['OPENRCT2_RL_TILE_BATCH']=saved_batch
+            cache={};start=perf_counter();first,_=plan_sites(env.game,env.specs,env.last_snapshot,blocked=env._blocked_sites,flat_cache=cache);first_s=perf_counter()-start
+            start=perf_counter();repeat,_=plan_sites(env.game,env.specs,env.last_snapshot,blocked=env._blocked_sites,flat_cache=cache);repeat_s=perf_counter()-start
+            same=reference==first==repeat
+            report['planner_equivalence']={'passed':same,'reference_s':reference_s,'first_cached_s':first_s,'repeat_cached_s':repeat_s,'cached_footprints':len(cache)}
+            if not same:raise RuntimeError('Cached planner or larger batches changed native candidate list')
+            print('Planner equivalence verified:',report['planner_equivalence'],flush=True)
+        finally:
+            os.environ['OPENRCT2_RL_TILE_BATCH']=saved_batch
+            env.close()
     report['development']={}
     report['construction_site_plans']={}
     for kind in ('flat_ride_build','stall_build'):

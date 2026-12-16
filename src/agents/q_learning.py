@@ -8,6 +8,7 @@ class QConfig:
     alpha: float = 0.15
     gamma: float = 0.99
     epsilon: float = 0.2
+    supported_only: bool = False
 
 class TabularQAgent:
     def __init__(self, n_actions: int, obs_dim: int, config: QConfig | None = None,
@@ -16,6 +17,7 @@ class TabularQAgent:
         self.n_actions = n_actions
         self.obs_dim = obs_dim
         self.q: dict[tuple[int,...], np.ndarray] = {}
+        self.visits = {}
         self.rng = np.random.default_rng(seed)
         # Thirteen-field economic-v2 observation, plus nine-field legacy test support.
         # Retrain prior policies after any action or observation schema change.
@@ -53,12 +55,19 @@ class TabularQAgent:
             return int(self.rng.choice(allowed))
         key = self.key(obs)
         values = self._values(key) if training else self.q.get(key, np.zeros(self.n_actions))
+        if self.config.supported_only:
+            visited=self.visits.get(key,np.zeros(self.n_actions,dtype=int))
+            supported=allowed[visited[allowed]>0]
+            if len(supported): allowed=supported
+            else: return int(self.rng.choice(allowed))
         best = allowed[values[allowed] == np.max(values[allowed])]
         # Avoid defaulting to action zero during training for every unseen state.
-        return int(self.rng.choice(best) if training else best[0])
+        return int(self.rng.choice(best) if training or self.config.supported_only else best[0])
 
-    def update(self, obs, action, reward, next_obs, done, next_mask=None):
-        old = self._values(self.key(obs))
+    def update(self, obs, action, reward, next_obs, done, next_mask=None, gamma=None):
+        key=self.key(obs)
+        self.visits.setdefault(key,np.zeros(self.n_actions,dtype=np.int64))[action]+=1
+        old = self._values(key)
         next_vals = self._values(self.key(next_obs))
         if done:
             bootstrap = 0.0
@@ -67,4 +76,4 @@ class TabularQAgent:
                                    np.ones(self.n_actions, dtype=bool))
             bootstrap = float(np.max(next_vals[valid])) if len(valid) else 0.0
         old[action] += self.config.alpha * (
-            reward + self.config.gamma * bootstrap - old[action])
+            reward + (self.config.gamma if gamma is None else gamma) * bootstrap - old[action])

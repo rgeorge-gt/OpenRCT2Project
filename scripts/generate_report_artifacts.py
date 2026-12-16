@@ -49,6 +49,10 @@ def main():
         if r.get('finance_ledger_delta_raw'):finance[r['policy']].update(json.loads(r['finance_ledger_delta_raw']))
     write_csv(out/'evaluation_reward_components.csv',[dict(policy=k,component=c,total=v) for k,rs in reward.items() for c,v in rs.items()])
     write_csv(out/'evaluation_finance_components.csv',[dict(policy=k,component=c,total=v) for k,rs in finance.items() for c,v in rs.items()])
+    if config.get('run_schema')==8:
+        write_csv(out/'q_curriculum_training.csv',q)
+        diagnostics=[r for r in steps if r['policy']=='masked_ppo' and r.get('ppo_wait_probability') not in ('',None)]
+        write_csv(out/'ppo_policy_diagnostics.csv',[{'decision':r['decision'],'wait_probability':r['ppo_wait_probability'],'entropy':r['ppo_entropy'],'legal_actions':r['legal_actions'],'action':r['action']} for r in diagnostics])
     trace=[];q_attempts={r.get('attempt') for r in q};ppo_committed=read_json(run/'ppo_checkpoint_progress.json',{}).get('committed_timesteps',0)
     if (run/'training_steps.jsonl').is_file():
         for line in (run/'training_steps.jsonl').read_text().splitlines():
@@ -66,6 +70,8 @@ def main():
         for r in summary:lines.append('| '+' | '.join(str(r[k]) for k in ('policy','completed_evaluations','wins','guests_final','rating_final','cash_change_raw','operating_profit_raw','return'))+' |')
     else:lines.append('No completed comparative evaluations are available yet. Do not infer final policy rankings.')
     lines+=['','## Training records','',f"Q-learning terminal outcomes: {dict(Counter(r.get('scenario_status') for r in q))}.",f"PPO terminal outcomes: {dict(Counter(r.get('scenario_status') for r in ppo))}.",'PPO interruption restarts from a fresh native park; partial trajectory data are not equivalent to a full episode.','']
+    if config.get('run_schema')==8:
+        lines+=['Curriculum episodes are training truncations, not official scenario losses. Q and DQN use archived training experience; PPO uses fresh on-policy rollouts after optional supervised initialization. The six older policy definitions are retained, with new strategic and optional DQN policies.','']
     (out/'results_for_report.md').write_text('\n'.join(lines)+'\n')
     try:import matplotlib;matplotlib.use('Agg');import matplotlib.pyplot as plt
     except ImportError:print('matplotlib unavailable; CSV and Markdown generated');return

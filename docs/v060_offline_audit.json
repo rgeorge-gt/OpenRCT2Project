@@ -1,0 +1,29 @@
+{
+  "rows": 3976,
+  "committed_rows": 3976,
+  "excluded_uncommitted": 0,
+  "failed_action": 197,
+  "missing_supported_next_action": 182,
+  "boundary_or_invalid": 8,
+  "accepted": 3588,
+  "baseline_bytes_verified": false,
+  "expected_baseline_sha256": "fa35824c8bd32317ddb7c6e1f3f5152fc3f7f7c0a1a283802302b987cafc17d6",
+  "offline_q_updates": 14352,
+  "offline_q_states": 266,
+  "q_update_seconds_container": 1.6001954259999707,
+  "dqn_gradient_updates": 1000,
+  "dqn_loss_every_100": [
+    2.2938623428344727,
+    1.7928040027618408,
+    16.929256439208984,
+    1.5312579870224,
+    1.242822527885437,
+    1.656670331954956,
+    1.6783337593078613,
+    17.12464714050293,
+    1.580007791519165,
+    2.292466163635254
+  ],
+  "dqn_training_seconds_container": 1.619221419999974,
+  "scope": "Archive audit and offline training only. No native game evaluation. Catalog hash matched, baseline bytes not present in archive; launcher checks local protected save hash before replay."
+}
