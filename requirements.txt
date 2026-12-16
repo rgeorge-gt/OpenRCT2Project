@@ -1,6 +1,20 @@
-# Installing with `python -m pip install -e ".[dev]"` is preferred.
-numpy>=1.26
-gymnasium>=1.0
+# Install from project root: python -m pip install -r requirements.txt
+# Core native environment and tabular Q-learning
+numpy>=1.26,<3
+gymnasium>=1.0,<2
 pyrct2==0.10.0
+
+# Neural RL: masked PPO, warm starts, DQN and hierarchical Double DQN
+torch>=2.3,<3
+stable-baselines3>=2.5,<3
+sb3-contrib>=2.5,<3
+
+# Report figures and experiment visualization
+matplotlib>=3.8,<4
+
+# Jupyter / VS Code notebooks
 ipykernel>=6.0
+nbformat>=5
+
+# Offline unit and regression tests
 pytest>=8
