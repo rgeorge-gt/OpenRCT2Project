@@ -31,7 +31,7 @@ if [[ "$PPO_TIMESTEPS" != "0" ]]; then
   }
 fi
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)"
-RUN_DIR="${RESUME_RUN:-results/full_scenario_priority_${RUN_ID}}"
+RUN_DIR="${RESUME_RUN:-results/full_scenario_priority_v1.0_${RUN_ID}}"
 extra=()
 if [[ -n "${RESUME_RUN:-}" ]]; then
   extra+=(--resume)
@@ -43,7 +43,7 @@ if [[ -n "${FINANCE_STORE:-}" ]]; then
   extra+=(--finance-store "$FINANCE_STORE")
 fi
 mkdir -p "$RUN_DIR"
-printf 'Run directory: %s\n' "$RUN_DIR"
+printf 'v1.0 two-month benchmark / legacy scenario runner\nRun directory: %s\n' "$RUN_DIR"
 PYTHONUNBUFFERED=1 "$PYTHON" scripts/full_rl_run.py \
     --mode "$MODE" \
     --reward-scheme "$REWARD_SCHEME" \

@@ -12,7 +12,7 @@ if [[ "${ALLOW_STOCK:-0}" == 1 ]]; then
   echo 'EXPLICIT STOCK FALLBACK: target 1,000 ticks/s not achieved/required for this run.'
 else
   export OPENRCT2_RL_FAST_BINARY="${OPENRCT2_RL_FAST_BINARY:-$PWD/.fast-engine-v080/openrct2-fast}"
-  [[ -x "$OPENRCT2_RL_FAST_BINARY" ]] || { echo 'Fast engine missing. Run bash scripts/build_fast_engine.sh after v0.7.0 completes.'; exit 1; }
+  [[ -x "$OPENRCT2_RL_FAST_BINARY" ]] || { echo 'Fast engine missing. Run bash scripts/build_fast_engine.sh after all other experiments finish.'; exit 1; }
   MIN_TPS=900
   echo 'Fast native scheduler target: 1,000 ticks/sec (minimum measured preflight: 900).'
 fi
@@ -39,14 +39,14 @@ BUDGET="${RUN_BUDGET_HOURS:-6}"
 export OPENRCT2_RL_DEADLINE_EPOCH=$(( $(date +%s) + BUDGET * 3600 ))
 TICKS=1024
 STEPS=516
-RUN_DIR="$DATA_ROOT/results/integrated_v080_$(date -u +%Y%m%dT%H%M%SZ)"
+RUN_DIR="$DATA_ROOT/results/integrated_v1.3_$(date -u +%Y%m%dT%H%M%SZ)"
 REPLAY_DIR="${REPLAY_DIR:-$DATA_ROOT/results/integrated_v060_20261215T063435Z}"
 [[ -f "$REPLAY_DIR/training_steps.jsonl" ]] || { echo "Missing training archive: $REPLAY_DIR"; exit 1; }
 extra=(--strategic-v080 --replay-dir "$REPLAY_DIR" --replay-passes "${REPLAY_PASSES:-4}")
 if [[ "${ENABLE_DQN:-1}" == 1 ]]; then extra+=(--masked-dqn --dqn-updates "${DQN_UPDATES:-1000}"); fi
 [[ -z "${FINANCE_STORE:-}" ]] || extra+=(--finance-store "$FINANCE_STORE")
 mkdir -p "$RUN_DIR"
-echo 'Integrated native runner v0.8.0 (unchanged debt-focused reward v3; guided curriculum and replay)'
+echo 'Integrated native runner v1.3 (historical v0.8.0) (unchanged debt-focused reward v3; guided curriculum and replay)'
 echo "Protected experiment data: $DATA_ROOT"
 echo "Run directory: $RUN_DIR"
 echo "Profile: strategic; wall-clock budget $BUDGET h (cooperative stop before deadline)"

@@ -1,0 +1,10 @@
+{
+  "status": "complete",
+  "phase": "learned_after_02",
+  "completed_training": 2,
+  "last_evaluated_training_episode": 2,
+  "elapsed_seconds": 10982.4,
+  "completed_episodes": 5,
+  "native_victory_demonstrated": false,
+  "learned_victory_demonstrated": false
+}

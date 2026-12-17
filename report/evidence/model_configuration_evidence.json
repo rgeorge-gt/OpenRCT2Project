@@ -1,0 +1,245 @@
+[
+  {
+    "version": "1.0",
+    "historical_identifier": "two-month economic benchmark",
+    "sources": [
+      "OpenRCT2Project_20261214_full_run.zip: scripts/run_full_scenario_priority.sh, scripts/full_rl_run.py, src/agents/q_learning.py, src/agents/ppo.py, src/env/openrct2_env.py",
+      "archived two_month_terminal.log (episode summaries and PPO checkpoint 512)"
+    ],
+    "ticks_per_decision": 512,
+    "observation_dimension": 13,
+    "seed": 42,
+    "q": {
+      "alpha": 0.15,
+      "gamma": 0.99,
+      "epsilon_initial": 0.2,
+      "epsilon_decay": 0.97,
+      "epsilon_floor": 0.05,
+      "completed_episodes": 8,
+      "live_decisions": 512
+    },
+    "ppo": {
+      "algorithm": "MaskablePPO",
+      "policy": "MlpPolicy",
+      "completed_timesteps": 512,
+      "rollout": 64,
+      "batch": 64,
+      "other_optimizer_hyperparameters": "Not explicitly set by the runner; saved checkpoint unavailable"
+    }
+  },
+  {
+    "version": "1.1",
+    "historical_identifier": "integrated_v060_20261215T063435Z",
+    "sources": [
+      "integrated_v060_20261215T063435Z/configuration.json",
+      "integrated_v060_20261215T063435Z/q_policy.npz: metadata and array shapes",
+      "integrated_v060_20261215T063435Z/q_training.json",
+      "integrated_v060_20261215T063435Z/ppo_policy.zip: data (JSON only)"
+    ],
+    "ticks_per_decision": 1024,
+    "observation_dimension": 22,
+    "seed": 42,
+    "q": {
+      "alpha": 0.15,
+      "gamma": 0.9975,
+      "epsilon_final": 0.6197049669999999,
+      "epsilon_initial": 0.7,
+      "epsilon_decay": 0.97,
+      "epsilon_floor": 0.05,
+      "completed_episodes": 4,
+      "live_decisions": 1928,
+      "stored_state_keys": 136,
+      "action_templates": 92,
+      "discretization_edges": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          0.6
+        ],
+        [
+          0.2,
+          0.6
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          0.5
+        ],
+        [],
+        [],
+        [],
+        [],
+        [
+          0.3,
+          0.7
+        ],
+        [
+          0.15
+        ],
+        [],
+        [
+          0.01
+        ],
+        [
+          0.01
+        ],
+        [
+          0.01
+        ],
+        [],
+        [
+          0.0
+        ],
+        []
+      ]
+    },
+    "ppo": {
+      "algorithm": "MaskablePPO",
+      "policy": "MlpPolicy",
+      "completed_timesteps": 2048,
+      "rollout": 128,
+      "batch": 64,
+      "clip_range": "ConstantSchedule(val=0.2)",
+      "learning_rate": 0.0003,
+      "gamma": 0.9975,
+      "gae_lambda": 0.95,
+      "ent_coef": 0.0,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "n_epochs": 10,
+      "normalize_advantage": true
+    }
+  },
+  {
+    "version": "1.2",
+    "historical_identifier": "integrated_v070_20261215T204732Z",
+    "sources": [
+      "integrated_v070_20261215T204732Z/configuration.json",
+      "integrated_v070_20261215T204732Z/q_policy.npz: metadata and array shapes",
+      "integrated_v070_20261215T204732Z/q_training.json",
+      "integrated_v070_20261215T204732Z/ppo_policy.zip: data (JSON only)"
+    ],
+    "ticks_per_decision": 4096,
+    "observation_dimension": 22,
+    "seed": 42,
+    "q": {
+      "alpha": 0.15,
+      "gamma": 0.9900374375390627,
+      "epsilon_final": 0.6586299999999999,
+      "epsilon_initial": 0.7,
+      "epsilon_decay": 0.97,
+      "epsilon_floor": 0.05,
+      "completed_episodes": 2,
+      "live_decisions": 242,
+      "stored_state_keys": 30,
+      "action_templates": 92,
+      "discretization_edges": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          0.6
+        ],
+        [
+          0.2,
+          0.6
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+          0.5
+        ],
+        [],
+        [],
+        [],
+        [],
+        [
+          0.3,
+          0.7
+        ],
+        [
+          0.15
+        ],
+        [],
+        [
+          0.01
+        ],
+        [
+          0.01
+        ],
+        [
+          0.01
+        ],
+        [],
+        [
+          0.0
+        ],
+        []
+      ]
+    },
+    "ppo": {
+      "algorithm": "MaskablePPO",
+      "policy": "MlpPolicy",
+      "completed_timesteps": 256,
+      "rollout": 64,
+      "batch": 32,
+      "clip_range": "ConstantSchedule(val=0.2)",
+      "learning_rate": 0.0003,
+      "gamma": 0.9900374375390627,
+      "gae_lambda": 0.95,
+      "ent_coef": 0.0,
+      "vf_coef": 0.5,
+      "max_grad_norm": 0.5,
+      "n_epochs": 10,
+      "normalize_advantage": true
+    }
+  },
+  {
+    "version": "1.3",
+    "historical_identifier": "v0.8.0",
+    "sources": [
+      "OpenRCT2_v080_Strategic_Learning_Complete.zip: scripts/run_strategic_native.sh, scripts/full_rl_run.py, src/agents/strategic.py, src/agents/offline_replay.py, src/agents/ppo_warmstart.py",
+      "Pasted text(20261216-145533).txt: Q summaries, Offline Q warmstart updates, PPO checkpoint 1024"
+    ],
+    "ticks_per_decision": 1024,
+    "observation_dimension": 22,
+    "seed": 42,
+    "q": {
+      "alpha": 0.15,
+      "gamma": "0.9975 ** (ticks_advanced / 1024)",
+      "training_behavior": "guided_action; heuristic and weighted random-family exploration annealed by training progress; otherwise learned greedy action",
+      "completed_episodes": 5,
+      "live_decisions": 1383,
+      "stage_steps": [
+        32,
+        128,
+        256,
+        484,
+        483
+      ],
+      "replay_transitions": 3588,
+      "replay_passes": 4,
+      "offline_updates": 14352,
+      "curriculum_bootstraps": true
+    },
+    "ppo": {
+      "algorithm": "MaskablePPO",
+      "policy": "MlpPolicy",
+      "completed_timesteps": 1024,
+      "rollout": 128,
+      "batch": 64,
+      "gamma": 0.9975,
+      "ent_coef": 0.02,
+      "supervised_initialization": "Runner calls warmstart on valid heuristic labels following successful probe; exact sample count and optimizer defaults not archived"
+    }
+  }
+]

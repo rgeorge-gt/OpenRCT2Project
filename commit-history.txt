@@ -1,0 +1,5 @@
+b38b7f77 | rgeorge-gt | 2026-12-16 | Update New Model
+6803a0d2 | rgeorge-gt | 2026-12-16 | Update project dependencies
+24bf7001 | rgeorge-gt | 2026-12-15 | Push new training version and add previous run results
+66f7e5a8 | rgeorge-gt | 2026-12-15 | Push new reward structure
+8fbbbcd9 | rgeorge-gt | 2026-12-15 | Implement path construction

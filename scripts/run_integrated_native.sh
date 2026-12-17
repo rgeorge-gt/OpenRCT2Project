@@ -32,7 +32,7 @@ fi
 TICKS="${TICKS_PER_DECISION:-1024}"
 [[ "$TICKS" =~ ^[0-9]+$ ]] && (( TICKS >= 512 && TICKS <= 4096 )) || { echo 'TICKS_PER_DECISION must be 512..4096'; exit 1; }
 STEPS=$(( (524288 + TICKS - 1) / TICKS + 4 ))
-RUN_DIR="${RESUME_RUN:-$DATA_ROOT/results/integrated_v060_$(date -u +%Y%m%dT%H%M%SZ)}"
+RUN_DIR="${RESUME_RUN:-$DATA_ROOT/results/integrated_v1.1_$(date -u +%Y%m%dT%H%M%SZ)}"
 extra=()
 if [[ -n "${RESUME_RUN:-}" ]]; then
   [[ -f "$RUN_DIR/configuration.json" ]] || { echo 'Resume run configuration not found'; exit 1; }
@@ -40,7 +40,7 @@ if [[ -n "${RESUME_RUN:-}" ]]; then
 fi
 [[ -z "${FINANCE_STORE:-}" ]] || extra+=(--finance-store "$FINANCE_STORE")
 mkdir -p "$RUN_DIR"
-echo 'Integrated native runner v0.6.0 (higher decision frequency and reward v2)'
+echo 'Integrated native runner v1.1 (historical v0.6.0) (higher decision frequency and reward v2)'
 echo "Protected experiment data: $DATA_ROOT"
 echo "Run directory: $RUN_DIR"
 set +e

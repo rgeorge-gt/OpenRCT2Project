@@ -30,7 +30,7 @@ if [[ -n "${BASELINE:-}" ]] && ! cmp -s "$BASELINE_SOURCE" "$BASELINE_COPY"; the
   echo 'Explicit baseline differs from protected baseline. Choose a new EXPERIMENT_DATA_ROOT.'; exit 1
 fi
 # Deadline profile: full native episodes and all six policies, reduced decision/training budget.
-# Full profile retains v0.6.0 decision frequency and training budget, not a six-hour promise.
+# Full profile retains v1.1 (historical v0.6.0) decision frequency and training budget, not a six-hour promise.
 PROFILE="${RUN_PROFILE:-deadline}"
 case "$PROFILE" in
   deadline) DEFAULT_TICKS=4096; DEFAULT_Q=2; DEFAULT_PPO=256; DEFAULT_ROLLOUT=64; DEFAULT_BATCH=32; DEFAULT_HOURS=6 ;;
@@ -43,7 +43,7 @@ export OPENRCT2_RL_DEADLINE_EPOCH=$(( $(date +%s) + BUDGET * 3600 ))
 TICKS="${TICKS_PER_DECISION:-$DEFAULT_TICKS}"
 [[ "$TICKS" =~ ^[0-9]+$ ]] && (( TICKS >= 512 && TICKS <= 4096 )) || { echo 'TICKS_PER_DECISION must be 512..4096'; exit 1; }
 STEPS=$(( (524288 + TICKS - 1) / TICKS + 4 ))
-RUN_DIR="${RESUME_RUN:-$DATA_ROOT/results/integrated_v070_$(date -u +%Y%m%dT%H%M%SZ)}"
+RUN_DIR="${RESUME_RUN:-$DATA_ROOT/results/integrated_v1.2_$(date -u +%Y%m%dT%H%M%SZ)}"
 extra=()
 if [[ -n "${RESUME_RUN:-}" ]]; then
   [[ -f "$RUN_DIR/configuration.json" ]] || { echo 'Resume run configuration not found'; exit 1; }
@@ -51,7 +51,7 @@ if [[ -n "${RESUME_RUN:-}" ]]; then
 fi
 [[ -z "${FINANCE_STORE:-}" ]] || extra+=(--finance-store "$FINANCE_STORE")
 mkdir -p "$RUN_DIR"
-echo 'Integrated native runner v0.7.0 (debt-focused reward v3)'
+echo 'Integrated native runner v1.2 (historical v0.7.0) (debt-focused reward v3)'
 echo "Protected experiment data: $DATA_ROOT"
 echo "Run directory: $RUN_DIR"
 echo "Profile: $PROFILE; wall-clock budget $BUDGET h (cooperative stop before deadline)"
