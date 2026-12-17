@@ -104,7 +104,11 @@
         var staff = [];
         for (var s = 0; s < people.length; s++) {
             staff.push({id: people[s].id, staff_type: people[s].staffType,
-                        orders: people[s].orders});
+                        orders: people[s].orders,
+                        litter_swept:people[s].staffType==='handyman'?people[s].litterSwept:null,
+                        bins_emptied:people[s].staffType==='handyman'?people[s].binsEmptied:null,
+                        rides_fixed:people[s].staffType==='mechanic'?people[s].ridesFixed:null,
+                        rides_inspected:people[s].staffType==='mechanic'?people[s].ridesInspected:null});
         }
         var rides = {}, nativeRides=map.rides;
         for (var r = 0; r < nativeRides.length; r++) {
@@ -114,13 +118,40 @@
         var guestSummary = null;
         if (includeGuests) {
             var guests = map.getAllEntities('guest'), nGuest = 0, total = 0, unhappy = 0;
+            var keys=['hungry','thirsty','toilet','nauseated','tired','low_cash','lost','leaving','cleanliness','vandalism','crowding','ride_price','shop_price','queue','need_food','need_drink','need_toilet','navigation','thrill'];
+            var counts={}, thoughtCounts={}, rideComplaints={}, hotspots={}, sumCash=0, sumTarget=0;
+            for(var k=0;k<keys.length;k++) counts[keys[k]]=0;
+            var group={hungry:'need_food',thirsty:'need_drink',toilet:'need_toilet',bad_litter:'cleanliness',path_disgusting:'cleanliness',vandalism:'vandalism',crowded:'crowding',lost:'navigation',cant_find_exit:'navigation',cant_find:'navigation',bad_value:'ride_price',cant_afford_ride:'ride_price',not_paying:'ride_price',cant_afford_item:'shop_price',queuing_ages:'queue',more_thrilling:'thrill',sick:'nauseated',very_sick:'nauseated',tired:'tired',go_home:'leaving'};
             for (var g=0; g<guests.length; g++) {
-                if (guests[g].isInPark && typeof guests[g].happiness === 'number') {
-                    nGuest++; total += guests[g].happiness; if (guests[g].happiness <= 128) unhappy++;
+                var guest=guests[g];
+                if (!guest.isInPark) continue;
+                if(typeof guest.hunger!=='number'||typeof guest.thirst!=='number'||typeof guest.toilet!=='number'||typeof guest.energy!=='number'||typeof guest.happinessTarget!=='number'||typeof guest.nausea!=='number'||typeof guest.cash!=='number'||typeof guest.isLost!=='boolean'||!Array.isArray(guest.thoughts)) throw new Error('v0.9 guest API missing required fields');
+                nGuest++; total+=guest.happiness; if(guest.happiness<=128) unhappy++;
+                sumCash+=guest.cash; sumTarget+=guest.happinessTarget;
+                var flags={hungry:guest.hunger<=30,thirsty:guest.thirst<=40,toilet:guest.toilet>=160,nauseated:guest.nausea>=100,tired:guest.energy<=70,low_cash:guest.cash<=90,lost:guest.isLost,leaving:guest.getFlag('leavingPark')};
+                var seen={}, seenRide={}, thoughts=guest.thoughts;
+                for(var j=0;j<thoughts.length;j++) {
+                    var t=thoughts[j]; if(t.freshness<1 || t.freshness>5) continue;
+                    var type=t.type;
+                    if(!seen[type]) {thoughtCounts[type]=(thoughtCounts[type]||0)+1;seen[type]=true;}
+                    var cat=group[type];
+                    if(!cat && /_much$/.test(type)) cat='shop_price';
+                    if(cat) flags[cat]=true;
+                    if(cat==='ride_price' && typeof t.item==='number' && t.item>=0 && t.item<65535 && !seenRide[t.item]) {
+                        rideComplaints[String(t.item)]=(rideComplaints[String(t.item)]||0)+1;seenRide[t.item]=true;
+                    }
+                }
+                for(var k=0;k<keys.length;k++) if(flags[keys[k]]) counts[keys[k]]++;
+                if(flags.cleanliness||flags.crowding||flags.navigation||flags.lost||flags.tired) {
+                    var tile= Math.floor(guest.x/32)+','+Math.floor(guest.y/32);
+                    hotspots[tile]=(hotspots[tile]||0)+1;
                 }
             }
+            var rates={}; for(var k=0;k<keys.length;k++) rates[keys[k]]=nGuest?counts[keys[k]]/nGuest:0;
+            var top=Object.keys(hotspots).sort(function(a,b){return hotspots[b]-hotspots[a];}).slice(0,12).map(function(k){return {tile:k.split(',').map(Number),count:hotspots[k]};});
             guestSummary = {sample_size:nGuest, mean_happiness:nGuest ? total/nGuest : null,
-                unhappy_fraction:nGuest ? unhappy/nGuest : null, all_entity_count:guests.length};
+                unhappy_fraction:nGuest ? unhappy/nGuest : null, all_entity_count:guests.length,
+                diagnostics:{version:1,sample_size:nGuest,counts:counts,rates:rates,thought_counts:thoughtCounts,ride_price_complaints:rideComplaints,hotspots:top,mean_cash_raw:nGuest?sumCash/nGuest:null,mean_happiness_target:nGuest?sumTarget/nGuest:null}};
         }
         return {schema: 1, ride_reader:{protocol:1,port:readerPort,session:readerSession}, guest_summary:guestSummary, ticks: date.ticksElapsed, month: month,
                 current: current, cumulative: totals, staff: staff, rides: rides,
@@ -137,7 +168,7 @@
         }
     }
     registerPlugin({
-        name: 'RL Economic Telemetry (read only)', version: '2.0.1',
+        name: 'RL Economic Telemetry (read only)', version: '2.1.0',
         authors: ['DSAN6650 project'], type: 'local', licence: 'MIT',
         targetApiVersion: 124,
         main: function () {

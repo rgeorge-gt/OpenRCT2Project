@@ -1,8 +1,0 @@
-# Versions recorded in the uploaded Mac Python 3.12 environment.
-# Use only if recreating the original environment; prefer preserving your .venv.
-numpy==2.5.5
-gymnasium==1.4.0
-pyrct2==0.10.0
-torch==2.11.0
-stable-baselines3==2.9.2
-sb3-contrib==2.9.2

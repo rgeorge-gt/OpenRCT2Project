@@ -1,15 +1,8 @@
 """End-to-end *experimental* RL comparison using the real OpenRCT2 game.
-
-Usage (from project root, after pip install -e '.[rl]'):
-    bash scripts/run_full_scenario_priority.sh
-    RESUME_RUN=results/full_scenario_priority_<timestamp> bash scripts/run_full_scenario_priority.sh
-
 No simulation data are faked. The score CSV is written only after the real
 OpenRCT2 environment has executed. A stock 3x3 ride may be chosen only when
 its object is loaded and the map-aware planner has a candidate placement.
-Saved TD6 designs are NOT yet supported by the pyrct2 bridge. Actions that fail
-are penalized, not reported as successful builds. This is an exploratory run,
-not a claim of successful scenario completion.
+Actions that fail are penalized, not reported as successful builds.
 """
 from __future__ import annotations
 import argparse

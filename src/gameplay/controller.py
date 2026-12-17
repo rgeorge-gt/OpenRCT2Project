@@ -326,7 +326,7 @@ def dispatch(game, spec: ActionSpec, snapshot: dict | None = None) -> dict:
     if a == 'staff_hire':
         kind = p['staff_type'].lower()
         if kind not in STAFF_TYPES: raise ValueError(f'Unknown staff_type: {kind}')
-        orders = 3 if kind == 'mechanic' else 0
+        orders = 3 if kind == 'mechanic' else 7 if kind == 'handyman' else 0
         return _ok(game.execute('staffhire', {
             'autoPosition': True, 'staffType': STAFF_TYPES[kind],
             'costumeIndex': 0, 'staffOrders': orders
